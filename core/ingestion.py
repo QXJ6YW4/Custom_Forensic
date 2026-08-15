@@ -422,7 +422,37 @@ def parse_csv_file(file_path, threat_regex=None, enable_filter=True, return_debu
 
         df = df.select(available_cols)
         
-        # Strictly eliminate rows without a valid timestamp (Removes junk data)
+        # ----------------------------------------------------------------------
+        # IMMUTABLE EVIDENCE LEDGER INGESTION (100% RETENTION BEFORE ANY FILTERING)
+        # Captures ALL rows including timeless / static config records before timestamp filter.
+        # ----------------------------------------------------------------------
+        try:
+            from core.services.case_service import CaseService
+            active_case_id = "CASE_ACTIVE"
+            if hasattr(st, 'session_state') and getattr(st.session_state, 'active_case_id', None):
+                active_case_id = st.session_state.active_case_id
+            
+            cs = CaseService()
+            cs.get_or_create_case(case_name="Active Investigation", case_id=active_case_id)
+            file_sha256 = cs.compute_file_sha256(file_path)[:8]
+            
+            # Attach deterministic evidence_id column to DataFrame
+            num_rows = len(df)
+            evidence_ids = [f"EVID-{file_sha256}-{idx:06d}" for idx in range(1, num_rows + 1)]
+            df = df.with_columns(pl.Series("evidence_id", evidence_ids))
+            full_df = df.clone()
+
+            cs.ingest_full_dataframe_to_ledger(
+                case_id=active_case_id,
+                file_path=file_path,
+                df=full_df,
+                artifact_type=detected_source or "UNKNOWN"
+            )
+        except Exception as ledger_err:
+            full_df = df.clone()
+            print(f"[Ingestion Warning] Could not write full_df to evidence ledger: {ledger_err}")
+
+        # Chronological Filtering (Applied only to AI pre-filter stream, NOT the evidence ledger)
         if 'Standardized_Time' in df.columns:
             df = df.filter(pl.col('Standardized_Time') != "N/A")
 
@@ -447,29 +477,7 @@ def parse_csv_file(file_path, threat_regex=None, enable_filter=True, return_debu
             except Exception:
                 pass
 
-        # Split flow: full_df goes to DB (100% retention within timeframe), filtered_df goes to AI
-        full_df = df.clone()
         filtered_df = df
-
-        # ----------------------------------------------------------------------
-        # IMMUTABLE EVIDENCE LEDGER INGESTION (100% FULL_DF RETENTION BEFORE PRE-FILTER)
-        # ----------------------------------------------------------------------
-        try:
-            from core.services.case_service import CaseService
-            active_case_id = "CASE_ACTIVE"
-            if hasattr(st, 'session_state') and getattr(st.session_state, 'active_case_id', None):
-                active_case_id = st.session_state.active_case_id
-            
-            cs = CaseService()
-            cs.get_or_create_case(case_name="Active Investigation", case_id=active_case_id)
-            cs.ingest_full_dataframe_to_ledger(
-                case_id=active_case_id,
-                file_path=file_path,
-                df=full_df,
-                artifact_type=detected_source or "UNKNOWN"
-            )
-        except Exception as ledger_err:
-            print(f"[Ingestion Warning] Could not write full_df to evidence ledger: {ledger_err}")
 
         # ==========================================
         # RUST MULTI-THREADED POLARS PRE-FILTER ENGINE
@@ -514,7 +522,8 @@ def parse_csv_file(file_path, threat_regex=None, enable_filter=True, return_debu
                 kept_count = len(filtered_df)
 
                 if kept_count == 0:
-                    print(f"[Pre-Filter] ⚠️ {os.path.basename(file_path)}: Regex matched 0/{original_count} rows. SAFETY VALVE: keeping ALL rows.")
+                    filtered_df = full_df.clone()
+                    print(f"[Pre-Filter] ⚠️ {os.path.basename(file_path)}: Regex matched 0/{original_count} rows. SAFETY VALVE: keeping ALL {len(filtered_df):,} rows.")
                 else:
                     src_label = f" [{source_type}]" if source_type else ""
                     print(f"[Pre-Filter]{src_label} {os.path.basename(file_path)}: Multi-threaded scan {original_count:,} rows -> Dropped {dropped_count:,} -> Kept {kept_count:,} ({context_label} context).")
@@ -581,7 +590,10 @@ def chunk_logs_to_memory_batches(df: pl.DataFrame, filename="Unknown", max_chars
                 if candidate.lower() not in ["20260731162356", "20260731162429", "20260731162425", "output", "export"]:
                     host_val = candidate
 
+        ev_id = row.get('evidence_id') or row.get('EvidenceID')
         entry = []
+        if ev_id:
+            entry.append(f"[{ev_id}]")
         if 'Standardized_Time' in row and row['Standardized_Time']:
             entry.append(f"Time: {row['Standardized_Time']}")
         if host_val:
@@ -589,7 +601,7 @@ def chunk_logs_to_memory_batches(df: pl.DataFrame, filename="Unknown", max_chars
         entry.append(f"Source_CSV_File: {filename}")
 
         for col, val in row.items():
-            if col not in ['Standardized_Time', 'Computer', 'MachineID', 'Hostname', 'ComputerName'] and val is not None and str(val).strip() != "":
+            if col not in ['evidence_id', 'EvidenceID', 'Standardized_Time', 'Computer', 'MachineID', 'Hostname', 'ComputerName'] and val is not None and str(val).strip() != "":
                 entry.append(f"{col}: {val}")
 
         row_str = " | ".join(entry)

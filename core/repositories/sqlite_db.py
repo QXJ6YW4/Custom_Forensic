@@ -1,7 +1,7 @@
 # ==============================================================================
 # Copyright (c) 2026 Arzan Elchidana. All Rights Reserved.
 # 
-# AE_Forensic_AI - SQLite Repository Layer with Immutability Triggers
+# AE_Forensic_AI - SQLite Repository Layer with Clean Connection Closing
 # ==============================================================================
 # core/repositories/sqlite_db.py
 
@@ -18,7 +18,7 @@ from core.domain.models import Case, SourceFile, EvidenceRecord, Finding, Master
 class ForensicDB:
     """
     SQLite Repository Manager enforcing database-level immutability,
-    relational junction tables, and WAL concurrency mode.
+    relational junction tables, WAL concurrency mode, and clean connection disposal.
     """
     def __init__(self, db_path: str = "AE_Forensic.db"):
         self.db_path = os.path.abspath(db_path)
@@ -29,12 +29,14 @@ class ForensicDB:
         conn = sqlite3.connect(self.db_path, timeout=30.0)
         conn.execute("PRAGMA foreign_keys = ON;")
         conn.execute("PRAGMA journal_mode = WAL;")
+        conn.execute("PRAGMA cache_size = -64000;")  # Max 64 MB RAM cache limit
         conn.row_factory = sqlite3.Row
         return conn
 
     def init_db(self):
         """Initializes database schema and immutability triggers."""
-        with self._get_connection() as conn:
+        conn = self._get_connection()
+        try:
             cursor = conn.cursor()
 
             # 1. Cases Table
@@ -165,6 +167,8 @@ class ForensicDB:
             """)
 
             conn.commit()
+        finally:
+            conn.close()
 
     # --------------------------------------------------------------------------
     # CASE OPERATIONS
@@ -172,24 +176,28 @@ class ForensicDB:
     def create_case(self, case_name: str, investigator: str = "Lead Forensic Examiner", case_id: Optional[str] = None) -> Case:
         """Creates or retrieves a case."""
         if not case_id:
-            now_str = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+            now_str = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d_%H%M%S")
             case_id = f"CASE-{now_str}"
 
-        created_at = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+        created_at = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
         case = Case(case_id=case_id, case_name=case_name, investigator=investigator, created_at_utc=created_at, status="ACTIVE")
 
-        with self._get_connection() as conn:
+        conn = self._get_connection()
+        try:
             cursor = conn.cursor()
             cursor.execute("""
             INSERT OR IGNORE INTO cases (case_id, case_name, investigator, created_at_utc, status)
             VALUES (?, ?, ?, ?, ?);
             """, (case.case_id, case.case_name, case.investigator, case.created_at_utc, case.status))
             conn.commit()
+        finally:
+            conn.close()
 
         return case
 
     def get_case(self, case_id: str) -> Optional[Case]:
-        with self._get_connection() as conn:
+        conn = self._get_connection()
+        try:
             row = conn.execute("SELECT * FROM cases WHERE case_id = ?;", (case_id,)).fetchone()
             if row:
                 return Case(
@@ -199,13 +207,16 @@ class ForensicDB:
                     created_at_utc=row["created_at_utc"],
                     status=row["status"]
                 )
+        finally:
+            conn.close()
         return None
 
     # --------------------------------------------------------------------------
     # SOURCE FILE OPERATIONS
     # --------------------------------------------------------------------------
     def insert_source_file(self, source_file: SourceFile):
-        with self._get_connection() as conn:
+        conn = self._get_connection()
+        try:
             conn.execute("""
             INSERT OR IGNORE INTO source_files (
                 file_sha256, case_id, filename, file_size_bytes, encoding, delimiter, artifact_type, ingestion_timestamp_utc
@@ -221,43 +232,55 @@ class ForensicDB:
                 source_file.ingestion_timestamp_utc
             ))
             conn.commit()
+        finally:
+            conn.close()
 
     # --------------------------------------------------------------------------
     # EVIDENCE LEDGER OPERATIONS (Bulk Idempotent Ingestion)
     # --------------------------------------------------------------------------
     def insert_evidence_batch(self, records: List[EvidenceRecord]):
-        """Idempotent bulk insertion of EvidenceRecord items."""
+        """Idempotent bulk insertion of EvidenceRecord items in RAM-safe 500-record batches."""
         if not records:
             return
 
-        batch_tuples = [
-            (
-                r.evidence_id,
-                r.record_sha256,
-                r.source_file_sha256,
-                r.case_id,
-                r.original_row_number,
-                r.timestamp_utc,
-                r.hostname,
-                r.username,
-                r.event_id,
-                r.raw_record_json,
-                r.normalized_fields_json
-            )
-            for r in records
-        ]
+        chunk_size = 500
+        for i in range(0, len(records), chunk_size):
+            sub_batch = records[i:i + chunk_size]
+            batch_tuples = [
+                (
+                    r.evidence_id,
+                    r.record_sha256,
+                    r.source_file_sha256,
+                    r.case_id,
+                    r.original_row_number,
+                    r.timestamp_utc,
+                    r.hostname,
+                    r.username,
+                    r.event_id,
+                    r.raw_record_json,
+                    r.normalized_fields_json
+                )
+                for r in sub_batch
+            ]
 
-        with self._get_connection() as conn:
-            conn.executemany("""
-            INSERT OR IGNORE INTO evidence_ledger (
-                evidence_id, record_sha256, source_file_sha256, case_id, original_row_number,
-                timestamp_utc, hostname, username, event_id, raw_record_json, normalized_fields_json
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-            """, batch_tuples)
-            conn.commit()
+            conn = self._get_connection()
+            try:
+                conn.executemany("""
+                INSERT OR IGNORE INTO evidence_ledger (
+                    evidence_id, record_sha256, source_file_sha256, case_id, original_row_number,
+                    timestamp_utc, hostname, username, event_id, raw_record_json, normalized_fields_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                """, batch_tuples)
+                conn.commit()
+            finally:
+                conn.close()
+
+        import gc
+        gc.collect()
 
     def get_evidence_by_case(self, case_id: str) -> List[EvidenceRecord]:
-        with self._get_connection() as conn:
+        conn = self._get_connection()
+        try:
             rows = conn.execute("SELECT * FROM evidence_ledger WHERE case_id = ? ORDER BY original_row_number ASC;", (case_id,)).fetchall()
             return [
                 EvidenceRecord(
@@ -275,9 +298,66 @@ class ForensicDB:
                 )
                 for r in rows
             ]
+        finally:
+            conn.close()
+
+    def get_critical_evidence_by_case(self, case_id: str) -> List[EvidenceRecord]:
+        """Queries corroborated critical security event records and high-value threat rows for coverage auditing."""
+        conn = self._get_connection()
+        try:
+            query = """
+            SELECT * FROM evidence_ledger 
+            WHERE case_id = ? AND (
+                event_id IN ('7045', '4672', '4688', '1102', '4697', '4720', '4728', '4732', '104', '4104')
+                OR raw_record_json LIKE '%mimikatz%'
+                OR raw_record_json LIKE '%vssadmin%'
+                OR raw_record_json LIKE '%timestomp%'
+                OR raw_record_json LIKE '%Zone.Identifier%'
+                OR raw_record_json LIKE '%-encodedcommand%'
+                OR raw_record_json LIKE '%-enc %'
+                OR raw_record_json LIKE '%downloadstring%'
+                OR raw_record_json LIKE '%downloadfile%'
+                OR raw_record_json LIKE '%invoke-expression%'
+                OR raw_record_json LIKE '%-exec bypass%'
+                OR raw_record_json LIKE '%-executionpolicy bypass%'
+                OR raw_record_json LIKE '%-w hidden%'
+                OR raw_record_json LIKE '%-windowstyle hidden%'
+                OR (raw_record_json LIKE '%powershell%' AND (
+                    raw_record_json LIKE '%CurrentVersion\\Run%'
+                    OR raw_record_json LIKE '%CurrentVersion\\RunOnce%'
+                    OR raw_record_json LIKE '%http://%'
+                    OR raw_record_json LIKE '%https://%'
+                    OR raw_record_json LIKE '%FromBase64String%'
+                    OR raw_record_json LIKE '%Net.WebClient%'
+                    OR event_id IN ('4688', '7045', '4104')
+                ))
+                OR (raw_record_json LIKE '%certutil%' AND (raw_record_json LIKE '%urlcache%' OR raw_record_json LIKE '%decode%'))
+            )
+            ORDER BY original_row_number ASC;
+            """
+            rows = conn.execute(query, (case_id,)).fetchall()
+            return [
+                EvidenceRecord(
+                    evidence_id=r["evidence_id"],
+                    record_sha256=r["record_sha256"],
+                    source_file_sha256=r["source_file_sha256"],
+                    case_id=r["case_id"],
+                    original_row_number=r["original_row_number"],
+                    timestamp_utc=r["timestamp_utc"],
+                    hostname=r["hostname"],
+                    username=r["username"],
+                    event_id=r["event_id"],
+                    raw_record_json=r["raw_record_json"],
+                    normalized_fields_json=r["normalized_fields_json"]
+                )
+                for r in rows
+            ]
+        finally:
+            conn.close()
 
     def get_evidence_by_id(self, evidence_id: str) -> Optional[EvidenceRecord]:
-        with self._get_connection() as conn:
+        conn = self._get_connection()
+        try:
             r = conn.execute("SELECT * FROM evidence_ledger WHERE evidence_id = ?;", (evidence_id,)).fetchone()
             if r:
                 return EvidenceRecord(
@@ -293,13 +373,16 @@ class ForensicDB:
                     raw_record_json=r["raw_record_json"],
                     normalized_fields_json=r["normalized_fields_json"]
                 )
+        finally:
+            conn.close()
         return None
 
     # --------------------------------------------------------------------------
     # FINDINGS & RELATIONAL JUNCTION OPERATIONS
     # --------------------------------------------------------------------------
     def insert_finding_with_evidence(self, finding: Finding):
-        with self._get_connection() as conn:
+        conn = self._get_connection()
+        try:
             cursor = conn.cursor()
             cursor.execute("""
             INSERT OR REPLACE INTO findings (finding_id, case_id, title, description, severity, mitre_attack, confidence)
@@ -313,12 +396,15 @@ class ForensicDB:
                 """, junction_tuples)
 
             conn.commit()
+        finally:
+            conn.close()
 
     # --------------------------------------------------------------------------
     # REPORT & RELATIONAL JUNCTION OPERATIONS
     # --------------------------------------------------------------------------
     def save_master_report_with_evidence(self, report: MasterReport, cited_evidence_ids: List[str]):
-        with self._get_connection() as conn:
+        conn = self._get_connection()
+        try:
             cursor = conn.cursor()
             cursor.execute("""
             INSERT OR REPLACE INTO master_reports (report_id, case_id, markdown_body, report_sha256, verification_status, created_at_utc)
@@ -332,11 +418,35 @@ class ForensicDB:
                 """, junction_tuples)
 
             conn.commit()
+        finally:
+            conn.close()
 
     def record_verification_run(self, run: VerificationRun):
-        with self._get_connection() as conn:
+        conn = self._get_connection()
+        try:
             conn.execute("""
             INSERT INTO verification_runs (run_id, report_id, case_id, passed, iteration_count, audit_feedback_json, timestamp_utc)
             VALUES (?, ?, ?, ?, ?, ?, ?);
             """, (run.run_id, run.report_id, run.case_id, 1 if run.passed else 0, run.iteration_count, run.audit_feedback_json, run.timestamp_utc))
             conn.commit()
+        finally:
+            conn.close()
+
+    def get_verification_runs_by_case(self, case_id: str) -> List[VerificationRun]:
+        conn = self._get_connection()
+        try:
+            rows = conn.execute("SELECT * FROM verification_runs WHERE case_id = ? ORDER BY timestamp_utc DESC;", (case_id,)).fetchall()
+            return [
+                VerificationRun(
+                    run_id=r["run_id"],
+                    report_id=r["report_id"],
+                    case_id=r["case_id"],
+                    passed=bool(r["passed"]),
+                    iteration_count=r["iteration_count"],
+                    audit_feedback_json=r["audit_feedback_json"],
+                    timestamp_utc=r["timestamp_utc"]
+                )
+                for r in rows
+            ]
+        finally:
+            conn.close()

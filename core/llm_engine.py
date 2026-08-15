@@ -1005,6 +1005,8 @@ def analyze_logs(vectorstore, llm, case_context="", ui_placeholder=None, sigma_d
             ui_placeholder.info("🧠 **Stage 5/5: Lead Investigator Synthesis Agent streaming Master Forensic Report...**")
 
         print(f"[Lead Synthesis] 🧠 Streaming Master Report ({len(filtered_context):,} chars context payload)...")
+        active_case_id = getattr(st.session_state, 'active_case_id', None) if hasattr(st, 'session_state') else None
+
         final_report = run_master_synthesis(
             filtered_context=filtered_context,
             llm=llm,
@@ -1012,6 +1014,7 @@ def analyze_logs(vectorstore, llm, case_context="", ui_placeholder=None, sigma_d
             playbook_text=playbook_text,
             db_context=db_context,
             enable_verification=enable_verification,
+            case_id=active_case_id,
             ui_placeholder=ui_placeholder
         )
 

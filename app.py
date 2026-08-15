@@ -194,7 +194,7 @@ if 'active_case_id' not in st.session_state:
         c = cs.get_or_create_case(case_name="Active Incident Investigation")
         st.session_state.active_case_id = c.case_id
     except Exception:
-        st.session_state.active_case_id = f"CASE_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+        st.session_state.active_case_id = f"CASE_{datetime.datetime.now(datetime.UTC).strftime('%Y%m%d_%H%M%S')}"
 
 if 'qa_chat_history' not in st.session_state:
     st.session_state.qa_chat_history = []

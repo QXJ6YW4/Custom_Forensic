@@ -56,7 +56,7 @@ class CaseService:
         file_sha256 = self.compute_file_sha256(file_path)
         filename = os.path.basename(file_path)
         file_size = os.path.getsize(file_path) if os.path.exists(file_path) else 0
-        now_utc = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+        now_utc = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
 
         # 1. Register Source File Metadata
         source_file = SourceFile(
@@ -99,7 +99,8 @@ class CaseService:
             timestamp_utc = str(row.get("TimeCreated") or row.get("Timestamp") or row.get("Date") or row.get("LinkDate") or "N/A")
             hostname = str(row.get("Computer") or row.get("MachineID") or row.get("Hostname") or row.get("Host") or "N/A")
             username = str(row.get("UserName") or row.get("User") or row.get("SubjectUserName") or row.get("TargetUserName") or "N/A")
-            event_id = str(row.get("EventID") or row.get("Event_ID") or row.get("EID") or "") if row.get("EventID") or row.get("EID") else None
+            event_id_val = row.get("EventId") or row.get("EventID") or row.get("event_id") or row.get("Event_ID") or row.get("EID") or row.get("EventCode")
+            event_id = str(event_id_val) if event_id_val else None
 
             norm_fields = {
                 "timestamp_utc": timestamp_utc,
@@ -127,13 +128,30 @@ class CaseService:
         self.db.insert_evidence_batch(evidence_records)
         print(f"[CaseService] 🛡️ Ingested 100% full_df to Immutable Ledger: {len(evidence_records)} records from '{filename}' (SHA256: {sha256_prefix}...)")
 
+        import gc
+        gc.collect()
         return evidence_records
 
     def get_case_evidence(self, case_id: str) -> List[EvidenceRecord]:
         return self.db.get_evidence_by_case(case_id)
 
+    def get_critical_evidence_records(self, case_id: str) -> List[EvidenceRecord]:
+        """Returns critical evidence records for case coverage auditing."""
+        return self.db.get_critical_evidence_by_case(case_id)
+
+    def get_critical_evidence_ids(self, case_id: str) -> List[str]:
+        """Returns a list of critical evidence IDs for case coverage auditing."""
+        records = self.get_critical_evidence_records(case_id)
+        return [r.evidence_id for r in records]
+
+    def insert_findings(self, case_id: str, findings: List[Finding]):
+        """Persists structured findings and finding_evidence junction links."""
+        for finding in findings:
+            finding.case_id = case_id
+            self.db.insert_finding_with_evidence(finding)
+
     def save_master_report(self, case_id: str, report_text: str, cited_evidence_ids: List[str] = None, passed_verification: bool = True) -> MasterReport:
-        now_utc = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+        now_utc = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
         report_sha256 = hashlib.sha256(report_text.encode("utf-8")).hexdigest()
         report_id = f"RPT-{hashlib.sha256(f'{case_id}_{now_utc}'.encode('utf-8')).hexdigest()[:12]}"
         status = "PASSED" if passed_verification else "VERIFICATION_INCOMPLETE"
