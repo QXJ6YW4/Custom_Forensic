@@ -2,23 +2,86 @@
 # Copyright (c) 2026 Arzan Elchidana. All Rights Reserved.
 # 
 # This file is part of AE_Forensic_AI.
-# Unauthorized use, copying, modification, or distribution of this file, 
-# via any medium, is strictly prohibited. Proprietary and confidential.
+# AE_Forensic_AI - Centralized Timeframe & Artifact Pre-Filtering Engine
 # ==============================================================================
 # core/pre_filter.py
-# Python Pre-Filter Engine: Scans CSV rows using deterministic Regex to drop noise.
-# 
-# ARCHITECTURE:
-#   1. Compiles a master regex from Knowledge.yaml (Event IDs + keywords),
-#      hardcoded baseline indicators, AND YARA string patterns.
-#   2. EVTX-sourced CSVs are filtered against Playbook Event IDs + keywords.
-#   3. Non-EVTX artifacts (MFT, Prefetch, LNK, AmCache) are filtered against
-#      YARA-derived patterns (file paths, malware names, LOLBins, hashes).
-#   4. Timeline context is preserved around hits (N-1/N+1 for EVTX, N-2/N+2 for Non-EVTX).
-#   5. Zero-Match Safety Valve: if regex returns 0 hits, 100% of rows are kept.
+# Python Pre-Filter Engine: Scans CSV rows using deterministic Regex to drop noise
+# and slices raw evidence text strictly by incident timeframe boundaries.
 
 import os
 import re
+from datetime import datetime
+from typing import Dict, List, Optional, Tuple, Set
+
+# Timestamp extraction regex supporting standard ISO formats with T or space and subseconds
+RE_TIMESTAMP = re.compile(r'\b(\d{4}-\d{2}-\d{2}[\sT]\d{2}:\d{2}:\d{2}(?:\.\d+)?)\b')
+
+
+def parse_line_timestamp(line: str) -> Optional[datetime]:
+    """Extracts datetime object from any forensic log string."""
+    m = RE_TIMESTAMP.search(line)
+    if m:
+        ts_str = m.group(1).replace('T', ' ')
+        try:
+            return datetime.strptime(ts_str.split('.')[0], "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            pass
+    return None
+
+
+def parse_incident_timeframe(context_text: str) -> Tuple[Optional[datetime], Optional[datetime]]:
+    """Extracts bounding timeframe (start_dt, end_dt) from context string."""
+    if not context_text:
+        return None, None
+    matches = RE_TIMESTAMP.findall(context_text)
+    if len(matches) >= 2:
+        try:
+            dts = [datetime.strptime(m.replace('T', ' ').split('.')[0], "%Y-%m-%d %H:%M:%S") for m in matches[:2]]
+            return min(dts), max(dts)
+        except ValueError:
+            pass
+    return None, None
+
+
+def pre_filter_evidence_by_timeframe(raw_text: str, start_dt: Optional[datetime], end_dt: Optional[datetime]) -> str:
+    """
+    Filters raw evidence text line-by-line against timeframe boundaries.
+    Preserves headers and chronologically sorts surviving lines.
+    """
+    if not raw_text or not raw_text.strip():
+        return ""
+    if not start_dt or not end_dt:
+        return raw_text  # No bounding window specified, return as-is
+
+    lines = raw_text.splitlines()
+    in_scope_lines = []
+    header_lines = []
+
+    for line in lines:
+        line_clean = line.strip()
+        if not line_clean:
+            continue
+        if line_clean.startswith("#") or line_clean.startswith("===") or line_clean.startswith("---"):
+            header_lines.append(line_clean)
+            continue
+
+        dt = parse_line_timestamp(line_clean)
+        if dt:
+            if start_dt <= dt <= end_dt:
+                in_scope_lines.append((dt, line_clean))
+        else:
+            # Preserve lines without timestamps if they contain critical artifact metadata
+            in_scope_lines.append((datetime.min, line_clean))
+
+    if not in_scope_lines:
+        return "No anomalous domain activity recorded."
+
+    # Chronologically sort in-scope records
+    in_scope_lines.sort(key=lambda x: x[0])
+    sorted_content = "\n".join([item[1] for item in in_scope_lines])
+
+    return "\n".join(header_lines) + "\n\n" + sorted_content if header_lines else sorted_content
+
 
 # ==========================================
 # BASELINE EVENT IDS — HARDCODED SAFETY NET
@@ -268,6 +331,7 @@ def build_threat_patterns(playbook_dir=None, case_context=None):
         print("[Pre-Filter] ⚠️ Phase 3: extract_sigma_event_ids() not available in rule_indexer. Sigma EIDs skipped.")
     except Exception as e:
         print(f"[Pre-Filter] ⚠️ Phase 3: Sigma Event ID extraction failed (non-fatal): {e}")
+
     # --- PHASE 4: Inject Investigator Case Context (Ultimate Priority) ---
     if case_context:
         stop_words = {"target", "host", "user", "suspect", "incident", "response", "ticket", "malicious", "execution", "via", "downloading", "payload", "this", "that", "from", "with"}
@@ -298,4 +362,3 @@ def build_threat_patterns(playbook_dir=None, case_context=None):
     
     # Compile with IGNORECASE
     return re.compile(master_pattern_str, re.IGNORECASE)
-

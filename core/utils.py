@@ -5,13 +5,32 @@ import shutil
 import datetime
 import streamlit as st
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 import traceback
-
 import threading
 
 _developer_info_printed = False
 db_lock = threading.Lock()
+
+# Persistent HTTP connection session with connection pooling
+_HTTP_SESSION = None
+_session_lock = threading.Lock()
+
+def get_http_session() -> requests.Session:
+    """Returns a shared, connection-pooled requests.Session with keep-alive enabled."""
+    global _HTTP_SESSION
+    if _HTTP_SESSION is None:
+        with _session_lock:
+            if _HTTP_SESSION is None:
+                session = requests.Session()
+                retries = Retry(total=2, backoff_factor=0.2, status_forcelist=[500, 502, 503, 504])
+                adapter = HTTPAdapter(pool_connections=10, pool_maxsize=20, max_retries=retries)
+                session.mount("http://", adapter)
+                session.mount("https://", adapter)
+                _HTTP_SESSION = session
+    return _HTTP_SESSION
 
 def safe_chroma_add_documents(vstore, docs, batch_size=100):
     """Thread-safe document batch insertion into ChromaDB to prevent SQLite database is locked exceptions."""
@@ -218,7 +237,8 @@ def safe_chromadb_cleanup(vectorstore=None, persist_dir=None):
 def get_installed_ollama_models(ollama_url="http://localhost:11434"):
     """Dynamically fetches the list of downloaded models, with honest error reporting."""
     try:
-        response = requests.get(f"{ollama_url}/api/tags", timeout=2)
+        session = get_http_session()
+        response = session.get(f"{ollama_url}/api/tags", timeout=2)
         if response.status_code == 200:
             models = response.json().get("models", [])
             if models:
@@ -226,7 +246,6 @@ def get_installed_ollama_models(ollama_url="http://localhost:11434"):
             else:
                 return ["⚠️ No models found. Run 'ollama pull llama3'"]
     except Exception:
-        # Stop silently falling back to fake models!
         pass 
         
     return ["⚠️ Ollama Offline - Start Ollama app or check URL"]

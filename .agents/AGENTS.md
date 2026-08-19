@@ -1,8 +1,31 @@
 # AE Forensic AI Engine - Ground Rules & Artifact Tool Mappings
 
-The following ground rules defined by the investigator MUST be strictly enforced across all AI agents, sub-agents, pre-filters, and report synthesis prompts:
+# AGENT CODE GENERATION & REFACTORING RULES
+
+## 1. FILE INTEGRITY & NO DUPLICATE DEFINITIONS
+- When modifying a file, ALWAYS inspect the entire file first.
+- NEVER append new class/function definitions to the bottom of an existing file if that class/function already exists.
+- Fully rewrite the target class/function in place or overwrite the entire file cleanly.
+- After every edit, verify there is only ONE declaration of each class/function.
+
+## 2. FORENSIC DATA PRESERVATION (NO AGGRESSIVE DROPPING)
+- In parser/filter functions (e.g., LNK, EVTX, MFT, Registry), NEVER discard events simply because they lack threat keywords.
+- Tag unflagged events as "Baseline Activity" rather than returning None or dropping them.
+- File path regexes MUST support spaces, UNC shares (`\\`), and special characters without truncation.
+
+## 3. MODULAR ARCHITECTURE OVER MONOLITHIC PROMPT PATCHING
+- Never attempt to solve LLM token truncation by adding stronger prompt adjectives.
+- When synthesizing multi-agent outputs, enforce multi-pass or Map-Reduce architectures (e.g., Pass 1: Executive Summary, Pass 2: Timeline Table, Pass 3: Host Sections).
+
+## 4. MANDATORY TEST VERIFICATION
+- After any code modification, run the automated test suite (`python3 -m unittest discover tests`) via terminal.
+- Do NOT declare a task complete if tests fail or if syntax errors exist.
+
+---
 
 ## Master Artifact Tool Reference Mapping Table
+
+The following ground rules defined by the investigator MUST be strictly enforced across all AI agents, sub-agents, pre-filters, and report synthesis prompts:
 
 1. **`EvtxECmd` / `EvtxECmd_Output.csv` / `.evtx`**  
    -> **Windows Event Logs ONLY** (Logons EID 4624/4625, Service Installs EID 7045, Process Creations EID 4688, Log Cleared EID 1102, Privilege Escalation EID 4672).  

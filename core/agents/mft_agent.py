@@ -2,17 +2,18 @@
 # Copyright (c) 2026 Arzan Elchidana. All Rights Reserved.
 # 
 # This file is part of AE_Forensic_AI.
-# 📁 MFT FileSystem Specialist Agent - Hybrid Pre-Filtering Engine
+# 📁 MFT FileSystem Specialist Agent - Timeframe & Anomaly Corroboration Engine
 # ==============================================================================
 # core/agents/mft_agent.py
 
 import re
 from datetime import datetime
+from typing import Dict, List, Optional, Tuple, Any
 from langchain_core.prompts import ChatPromptTemplate
 
 MFT_PROMPT = ChatPromptTemplate.from_template(r"""
 You are the 📁 MFT FileSystem Specialist Agent analyzing Master File Table ($MFT) forensic artifacts.
-Your task is to analyze the pre-filtered MFT events below and synthesize file creation, timestomping, and staging findings.
+Your task is to analyze all pre-filtered MFT events below, corroborating threat rules and reconstructing file creations, modifications, and timestomping anomalies.
 
 {context_injection}
 {playbook_text}
@@ -23,22 +24,56 @@ PRE-FILTERED & CHRONOLOGICALLY SORTED MFT EVIDENCE BATCH:
 
 CRITICAL OUTPUT REQUIREMENTS:
 1. Detail all suspicious file drops, webshells, staging archives, and timestomping anomalies ($SI creation < $FN creation or SI fractional seconds all zero).
-2. For EVERY event in the detailed output, include:
-   - Exact Timestamp (`YYYY-MM-DD HH:MM:SS`)
+2. Document ALL file creations/modifications occurring within the incident timeframe window.
+3. For EVERY event in the detailed output, include:
+   - Exact Timestamp (`YYYY-MM-DD HH:MM:SS` UTC)
    - Computer / Hostname
    - Full File Path ($MFT File Path)
-   - Timestomp / ADS / WebShell Indicator Flag
-3. If no anomalous file activity exists in the batch, output strictly: "No anomalous domain activity recorded."
+   - Timestomp / ADS / WebShell / Baseline Indicator Flag
+   - Source CSV File
+4. If no anomalous file activity exists in the batch, output strictly: "No anomalous domain activity recorded."
 """)
 
 
-def parse_mft_line_python(line: str) -> dict:
-    """Parses file path, timestamps ($SI / $FN), and flags timestomping anomalies from MFTECmd lines."""
+def extract_timeframe_window(case_context: str) -> Tuple[Optional[datetime], Optional[datetime]]:
+    """Extracts start and end timestamps from case context or triage window."""
+    if not case_context:
+        return None, None
+
+    ts_matches = re.findall(r'\b(\d{4}-\d{2}-\d{2}[\sT]\d{2}:\d{2}:\d{2})\b', case_context)
+    if len(ts_matches) >= 2:
+        try:
+            dts = [datetime.strptime(m.replace('T', ' '), "%Y-%m-%d %H:%M:%S") for m in ts_matches[:2]]
+            return min(dts), max(dts)
+        except ValueError:
+            pass
+    return None, None
+
+
+def extract_dynamic_rule_indicators(playbook_text: str, sigma_rules: str) -> List[Tuple[str, str]]:
+    """Extracts dynamic rule indicators and keywords from Sigma and Playbook text."""
+    indicators = []
+    combined_rules = f"{playbook_text}\n{sigma_rules}"
+
+    for line in combined_rules.splitlines():
+        line_clean = line.strip()
+        if not line_clean:
+            continue
+        if "title:" in line_clean.lower() or "name:" in line_clean.lower() or "rule" in line_clean.lower():
+            rule_name = re.sub(r'^(?:title|name|rule)[:\-]\s*', '', line_clean, flags=re.IGNORECASE).strip(' "\'')
+            if len(rule_name) > 3:
+                indicators.append((rule_name.lower(), f"🚨 [SIGMA / PLAYBOOK: {rule_name}]"))
+
+    return indicators
+
+
+def parse_mft_line_python(line: str) -> Optional[Dict[str, Any]]:
+    """Parses file path, timestamps ($SI / $FN), source CSV, and flags timestomping anomalies from MFTECmd lines."""
     line_str = line.strip()
     if not line_str or len(line_str) < 5:
         return None
 
-    # Extract Timestamp
+    # 1. Extract Timestamp
     dt_obj = None
     ts_match = re.search(r'\b(\d{4}-\d{2}-\d{2}[\sT]\d{2}:\d{2}:\d{2}(?:\.\d+)?)\b', line_str)
     if ts_match:
@@ -48,17 +83,23 @@ def parse_mft_line_python(line: str) -> dict:
         except ValueError:
             dt_obj = None
 
-    # Extract Computer Hostname
+    # 2. Extract Computer Hostname
     computer = "Unknown_Host"
-    comp_match = re.search(r'(?:Computer|Host|Machine|ComputerName)[:=]\s*([^\s,;"]+)', line_str, re.IGNORECASE)
+    comp_match = re.search(r'(?:Computer|Host|Machine|ComputerName)[:=]\s*([^\s,;|]+)', line_str, re.IGNORECASE)
     if comp_match:
         val_c = comp_match.group(1).strip(' "\'\r\n')
         if len(val_c) > 1 and not val_c.isdigit() and not any(val_c.lower().endswith(ext) for ext in ['.csv', '.txt', '.exe']):
             computer = val_c
 
-    # Extract File Path
+    # 3. Extract Source CSV File
+    source_csv = "MFTECmd_$MFT.csv"
+    csv_match = re.search(r'(?:Source_CSV_File|Source File)[:=]\s*([a-zA-Z0-9_\-\.]+\.csv)', line_str, re.IGNORECASE)
+    if csv_match:
+        source_csv = csv_match.group(1).strip()
+
+    # 4. Extract File Path
     file_path = "N/A"
-    fp_match = re.search(r'([a-zA-Z]:\\[^\s,;"]+)', line_str, re.IGNORECASE)
+    fp_match = re.search(r'([a-zA-Z]:\\[^\s,;|"]+|\\\\[^\s,;|"]+)', line_str, re.IGNORECASE)
     if fp_match:
         file_path = fp_match.group(1)
 
@@ -67,12 +108,13 @@ def parse_mft_line_python(line: str) -> dict:
         "timestamp_str": dt_obj.strftime("%Y-%m-%d %H:%M:%S") if dt_obj else "1970-01-01 00:00:00",
         "computer": computer,
         "file_path": file_path,
+        "source_csv": source_csv,
         "raw_line": line_str
     }
 
 
-def pre_filter_mft_events(batch_text: str) -> str:
-    """Filters MFT records against Knowledge.yaml timestomping & file path heuristics and sorts chronologically."""
+def pre_filter_mft_events(batch_text: str, case_context: str = "", playbook_text: str = "", sigma_rules: str = "") -> str:
+    """Filters MFT records against Knowledge.yaml timestomping & file path heuristics and strictly enforces timeframe window."""
     MFT_PATTERNS = [
         # Web Shell Drops
         (r"c:\\inetpub\\wwwroot\\", "🚨 [WebShell Staging Path: C:\\inetpub\\wwwroot]"),
@@ -93,24 +135,44 @@ def pre_filter_mft_events(batch_text: str) -> str:
         (r"si\s*<\s*fn", "⚠️ [MFT Anomaly: $SI Creation Time < $FILE_NAME Creation Time - Timestomping Flag]")
     ]
 
+    start_time, end_time = extract_timeframe_window(case_context)
+    dynamic_rules = extract_dynamic_rule_indicators(playbook_text, sigma_rules)
+
     parsed_events = []
-    lines = batch_text.split("\n")
+    lines = batch_text.splitlines()
 
     for line in lines:
         parsed = parse_mft_line_python(line)
         if not parsed:
             continue
 
+        # Strict timeframe enforcement
+        if start_time and end_time and parsed["dt_obj"]:
+            if not (start_time <= parsed["dt_obj"] <= end_time):
+                continue
+
         line_lower = parsed["raw_line"].lower()
         matched_rule = None
 
-        for pat, tag in MFT_PATTERNS:
-            if re.search(pat, line_lower):
-                matched_rule = tag
+        # Check dynamic rules first
+        for keyword, rule_tag in dynamic_rules:
+            if keyword in line_lower:
+                matched_rule = rule_tag
                 break
 
-        if not matched_rule and any(ext in line_lower for ext in [".exe", ".ps1", ".vbs", ".bat", ".zip", ".rar", ".7z"]):
-            matched_rule = "📁 [MFT Executable / Archive File Interaction]"
+        # Check static patterns
+        if not matched_rule:
+            for pat, tag in MFT_PATTERNS:
+                if re.search(pat, line_lower):
+                    matched_rule = tag
+                    break
+
+        # Retain if within timeframe or matches executable/archive
+        if not matched_rule:
+            if any(ext in line_lower for ext in [".exe", ".ps1", ".vbs", ".bat", ".zip", ".rar", ".7z", ".dll"]):
+                matched_rule = "📁 [MFT Executable / Archive File Interaction]"
+            elif start_time and end_time:
+                matched_rule = "📁 [MFT File Creation / Modification Trail]"
 
         if matched_rule:
             parsed["matched_rule"] = matched_rule
@@ -123,25 +185,30 @@ def pre_filter_mft_events(batch_text: str) -> str:
 
     formatted_blocks = [
         f"[{ev['timestamp_str']}] Host: {ev['computer']} | Path: {ev['file_path']} | "
-        f"Rule: {ev['matched_rule']} | Event: {ev['raw_line'][:250]}"
+        f"Rule: {ev['matched_rule']} | Source_CSV_File: {ev['source_csv']} | Event: {ev['raw_line'][:250]}"
         for ev in parsed_events
     ]
 
     return "\n".join(formatted_blocks)
 
 
-def run_mft_agent(batch_text: str, map_llm, case_context="", playbook_text="", sigma_rules=""):
-    """Executes the 📁 MFT Specialist Agent with Python Pre-Filtering."""
+def run_mft_agent(batch_text: str, map_llm, case_context: str = "", playbook_text: str = "", sigma_rules: str = "") -> str:
+    """Executes the 📁 MFT Specialist Agent with timeframe and rule pre-filtering."""
     if not batch_text or len(batch_text.strip()) < 10:
         return "No anomalous domain activity recorded."
 
-    structured_events = pre_filter_mft_events(batch_text)
+    structured_events = pre_filter_mft_events(
+        batch_text=batch_text,
+        case_context=case_context,
+        playbook_text=playbook_text,
+        sigma_rules=sigma_rules
+    )
     if structured_events == "No anomalous domain activity recorded.":
         return "No anomalous domain activity recorded."
 
-    context_injection = f"CRITICAL CASE INTELLIGENCE:\n{case_context}\n" if case_context else ""
+    context_injection = f"CRITICAL CASE TIMEFRAME & INTELLIGENCE:\n{case_context}\n" if case_context else ""
     chain = MFT_PROMPT | map_llm
-    
+
     return str(chain.invoke({
         "context": structured_events,
         "context_injection": context_injection,

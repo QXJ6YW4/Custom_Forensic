@@ -42,24 +42,24 @@ def refresh_ollama_connection(
 
         embeddings = OllamaEmbeddings(model=embed_model_name, base_url=ollama_url)
         
-        # Synthesis LLM: qwen2.5:14b (32K context window = ~131,000 chars capacity, optimized for 24GB Mac Unified Memory without swap thrashing)
+        # Synthesis LLM: (32K context window = ~131,000 chars capacity, calibrated 4,096 token output budget for high-speed multi-pass generation)
         llm = OllamaLLM(
             model=model_name,
             base_url=ollama_url,
-            temperature=0.1,
+            temperature=0.0,
             num_ctx=32768,
-            num_predict=8192,
-            timeout=600.0,
-            request_timeout=600.0,
-            client_kwargs={"timeout": 600.0}
+            num_predict=4096,
+            timeout=300.0,
+            request_timeout=300.0,
+            client_kwargs={"timeout": 300.0}
         )
 
-        # Extraction LLM: qwen2.5-coder:7b (16K context for precision sub-agent parsing)
+        # Extraction LLM: (32K context window, calibrated 4,096 token output budget for fast sub-agent extractions)
         map_llm = OllamaLLM(
             model=map_model_name,
             base_url=ollama_url,
             temperature=0.0,
-            num_ctx=16384,
+            num_ctx=32768,
             num_predict=4096,
             timeout=180.0,
             request_timeout=180.0,
@@ -73,7 +73,9 @@ def refresh_ollama_connection(
 def verify_ollama_context(ollama_url, model_name, required_ctx=16384):
     """Verifies model availability and parameters via Ollama REST API before running synthesis."""
     try:
-        res = requests.post(f"{ollama_url}/api/show", json={"name": model_name}, timeout=2.0).json()
+        from core.utils import get_http_session
+        session = get_http_session()
+        res = session.post(f"{ollama_url}/api/show", json={"name": model_name}, timeout=2.0).json()
         print(f"[Ollama Check] Target model '{model_name}' verified successfully.")
         return True
     except Exception as e:
@@ -248,11 +250,20 @@ def _run_sub_agent_safe(agent_func, domain_name, text_list, llm, case_context=""
     suspect_sessions = set()  # Stores TargetLogonId of Type 3 or Type 10 logons
     correlated_file_access = defaultdict(set) # TargetLogonId -> set of distinct ObjectName files
 
+    from core.pre_filter import parse_incident_timeframe, parse_line_timestamp
+    start_dt, end_dt = parse_incident_timeframe(case_context)
+
     for t in text_list:
         for line in t.split("\n"):
             line_str = line.strip()
             if not line_str or len(line_str) < 5:
                 continue
+
+            # Strict timeframe boundary check
+            if start_dt and end_dt:
+                line_dt = parse_line_timestamp(line_str)
+                if line_dt and not (start_dt <= line_dt <= end_dt):
+                    continue
 
             line_lower = line_str.lower()
 
@@ -457,6 +468,11 @@ def _run_sub_agent_safe(agent_func, domain_name, text_list, llm, case_context=""
             line_str = line.strip()
             if not line_str or len(line_str) < 5:
                 continue
+            # Strict timeframe boundary check
+            if start_dt and end_dt:
+                line_dt = parse_line_timestamp(line_str)
+                if line_dt and not (start_dt <= line_dt <= end_dt):
+                    continue
             # Skip empty generic property bag noise and PnP Device Driver EID 400 noise
             if any(noise in line_str.lower() for noise in ["mrulistex", "property bag", "bagmru", "eventid: 400", "event id: 400", "device driver error", "acpi\\", "kernel-pnp"]):
                 continue
@@ -903,9 +919,7 @@ def analyze_logs(vectorstore, llm, case_context="", ui_placeholder=None, sigma_d
                         f.write(f"# {res['label']}\n\n{res['full_output']}")
                     print(f"[Disk Artifact] 📄 Saved Agent .md Report: {agent_file_path}")
 
-                    # PER-AGENT MEMORY RELEASE ENGINE:
-                    # Instantly unload sub-agent VRAM KV cache and trigger garbage collection right after saving report to disk!
-                    unload_ollama_vram(ollama_url="http://127.0.0.1:11434", model_name=map_model_label)
+                    # Garbage collection without unmounting model weights from VRAM
                     import gc
                     gc.collect()
 
@@ -1093,8 +1107,9 @@ def unload_ollama_vram(ollama_url="http://127.0.0.1:11434", model_name="qwen2.5-
     if not model_name or not isinstance(model_name, str):
         return
     try:
-        import requests
-        response = requests.post(
+        from core.utils import get_http_session
+        session = get_http_session()
+        response = session.post(
             f"{ollama_url}/api/generate", 
             json={"model": model_name, "keep_alive": 0}, 
             timeout=5.0
@@ -1110,8 +1125,9 @@ def unload_ollama_vram(ollama_url="http://127.0.0.1:11434", model_name="qwen2.5-
 def flush_all_ollama_vram(ollama_url="http://127.0.0.1:11434"):
     """Queries Ollama /api/ps and unloads EVERY SINGLE MODEL currently loaded in VRAM."""
     try:
-        import requests
-        res = requests.get(f"{ollama_url}/api/ps", timeout=3.0).json()
+        from core.utils import get_http_session
+        session = get_http_session()
+        res = session.get(f"{ollama_url}/api/ps", timeout=3.0).json()
         models = res.get('models', [])
         if models:
             print(f"[Ollama VRAM Master Purge] 🧹 Found {len(models)} active model(s) in VRAM. Purging all...")

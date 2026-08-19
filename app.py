@@ -652,6 +652,12 @@ with tab1:
         stage_tracker = OpenStageTracker(tab1_telemetry_box)
 
         try:
+            # Ensure global incident timeframe window is explicitly prepended to case_context for all specialist agents
+            if global_start and global_end:
+                timeframe_header = f"INCIDENT TIMEFRAME WINDOW: {global_start} to {global_end}"
+                if timeframe_header not in (case_context or ""):
+                    case_context = (timeframe_header + "\n\n" + case_context) if case_context else timeframe_header
+
             # --- STAGE 1: Threat Intelligence & Delta Rule Engine ---
             stage_tracker.start_stage("Stage 1/5: Threat Intelligence & SIMD Rule Engine")
 
@@ -811,18 +817,7 @@ with tab1:
                 except Exception as qa_err:
                     print(f"[Q&A Indexer] ⚠️ Background indexing error: {qa_err}")
 
-            if all_chunks_for_qa:
-                bg_thread = threading.Thread(
-                    target=_background_embed_qa, 
-                    args=(all_chunks_for_qa, st.session_state.db_dir, engine["embeddings"])
-                )
-                from streamlit.runtime.scriptrunner import add_script_run_ctx
-                add_script_run_ctx(bg_thread)
-                bg_thread.daemon = True
-                bg_thread.start()
-                st.info(f"ℹ️ **Ollama is indexing the Master Database (`{embed_model_name}`) in the background...**")
-
-            # Phase 2 & 3: Direct In-Memory Asymmetric Map-Reduce AI Report Generation
+            # Phase 2 & 3: Direct In-Memory High-Speed Multi-Agent AI Report Generation
             status_text.markdown("**:orange[🧠 Multi-Agent AI Engine generating Master Report...]**")
             progress_bar.progress(80)
             
@@ -850,6 +845,18 @@ with tab1:
                 from core.llm_engine import unload_ollama_vram
                 unload_ollama_vram(ollama_url=ollama_url, model_name=model_name)
                 unload_ollama_vram(ollama_url=ollama_url, model_name=map_model_name)
+
+                # Sequential Non-Compete Background Indexing: Index Q&A database AFTER LLM finishes
+                if all_chunks_for_qa:
+                    bg_thread = threading.Thread(
+                        target=_background_embed_qa, 
+                        args=(all_chunks_for_qa, st.session_state.db_dir, engine["embeddings"])
+                    )
+                    from streamlit.runtime.scriptrunner import add_script_run_ctx
+                    add_script_run_ctx(bg_thread)
+                    bg_thread.daemon = True
+                    bg_thread.start()
+                    print(f"[Q&A Indexer] 🔄 Background vector indexing initiated post-synthesis...")
                 
                 # --- AUTO-ARCHIVE COPY OF REPORT ALONGSIDE CHROMADB STORAGE & REPORTS FOLDER ---
                 if st.session_state.db_dir and os.path.exists(st.session_state.db_dir):
@@ -979,6 +986,8 @@ with tab3:
     if st.session_state.custom_qa_db_dir:
         session_options[f"Custom Browsed Folder: {st.session_state.custom_qa_db_dir}"] = st.session_state.custom_qa_db_dir
 
+    target_db_dir = st.session_state.db_dir if st.session_state.db_dir and os.path.exists(st.session_state.db_dir) else ""
+
     with col_dir_input:
         if session_options:
             selected_session_label = st.selectbox(
@@ -988,152 +997,175 @@ with tab3:
             )
             target_db_dir = session_options[selected_session_label]
         else:
-            target_db_dir = st.text_input(
+            custom_input = st.text_input(
                 "Or Paste ChromaDB Path:",
                 value=st.session_state.custom_qa_db_dir,
-                placeholder="/path/to/Analysis_Database/db_20260724_...",
+                placeholder="/path/to/Analysis_Database/session_...",
                 label_visibility="collapsed"
             )
+            if custom_input and os.path.exists(custom_input):
+                target_db_dir = custom_input
 
     st.markdown("---")
 
-    if not target_db_dir or not os.path.exists(target_db_dir):
-        st.info("💡 Run analysis in Tab 1 or click **📁 Browse Past Reports** above to load an evidence dataset for Q&A.")
-    else:
-        # Display auto-saved report expander for the selected database folder if present
-        session_report_file = os.path.join(target_db_dir, "Master_Forensic_Report.md")
-        if os.path.exists(session_report_file):
-            try:
-                with open(session_report_file, "r", encoding="utf-8") as srf:
-                    session_report_text = srf.read()
-                with st.expander("📄 View Auto-Saved Master Report for this Session", expanded=False):
-                    st.download_button(
-                        "📥 Download Session Report (.md)", 
-                        data=session_report_text, 
-                        file_name=f"Session_Report_{os.path.basename(target_db_dir)}.md",
-                        mime="text/markdown",
-                        key=f"dl_session_rpt_{hash(target_db_dir)}"
-                    )
-                    st.markdown(session_report_text)
-            except Exception:
-                pass
-        # Chat container: Renders all prior conversational messages chronologically (Question -> Answer -> Question -> Answer)
-        chat_container = st.container()
-        
-        with chat_container:
-            for msg in st.session_state.qa_chat_history:
-                with st.chat_message(msg["role"]):
-                    st.markdown(msg["content"])
-                    if msg.get("docs"):
-                        with st.expander("🔍 Retrieved Evidence Chunks"):
-                            for d in msg["docs"]:
-                                st.code(d, language="text")
+    # Display auto-saved report expander for the selected database folder if present
+    session_report_file = os.path.join(target_db_dir, "Master_Forensic_Report.md") if target_db_dir else ""
+    if session_report_file and os.path.exists(session_report_file):
+        try:
+            with open(session_report_file, "r", encoding="utf-8") as srf:
+                session_report_text = srf.read()
+            with st.expander("📄 View Auto-Saved Master Report for this Session", expanded=False):
+                st.download_button(
+                    "📥 Download Session Report (.md)", 
+                    data=session_report_text, 
+                    file_name=f"Session_Report_{os.path.basename(target_db_dir)}.md",
+                    mime="text/markdown",
+                    key=f"dl_session_rpt_{hash(target_db_dir)}"
+                )
+                st.markdown(session_report_text)
+        except Exception:
+            pass
 
-        if user_prompt := st.chat_input("Ask a question about the evidence dataset..."):
-            with st.spinner("Searching evidence vectorstore & generating response..."):
-                try:
-                    engine = refresh_ollama_connection(model_name, embed_model_name, ollama_url)
-                    docs = []
+    # Chat container: Renders all prior conversational messages chronologically
+    chat_container = st.container()
+    
+    with chat_container:
+        if not st.session_state.qa_chat_history:
+            st.markdown("👋 **Ask any question about the investigated hosts, timestamps, logons, PowerShell commands, account creations, or forensic evidence.**")
+        for msg in st.session_state.qa_chat_history:
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
+                if msg.get("docs"):
+                    with st.expander("🔍 Retrieved Evidence Chunks & Records"):
+                        for d in msg["docs"]:
+                            st.code(d, language="text")
+
+    if user_prompt := st.chat_input("Ask a question about the evidence dataset..."):
+        with st.spinner("🧠 Searching forensic vectorstore & SQLite evidence ledger..."):
+            try:
+                engine = refresh_ollama_connection(model_name, embed_model_name, ollama_url, map_model_name=map_model_name)
+                if not engine.get("llm"):
+                    err_msg = f"🛑 Could not connect to Ollama model `{model_name}` at `{ollama_url}`. Status: {engine.get('status')}. Ensure Ollama is running (`ollama serve`)."
+                    st.session_state.qa_chat_history.append({"role": "user", "content": user_prompt})
+                    st.session_state.qa_chat_history.append({"role": "assistant", "content": err_msg, "docs": []})
+                    st.rerun()
+
+                docs = []
+                
+                # 1. ChromaDB Vector Retrieval
+                if target_db_dir and os.path.exists(target_db_dir):
                     analysis_db_dir = os.path.join(target_db_dir, "analysis_data")
                     from core.utils import safe_chroma_search
-                    if os.path.exists(analysis_db_dir) and os.path.exists(os.path.join(analysis_db_dir, "chroma.sqlite3")):
-                        vstore = Chroma(
-                            collection_name="analysis_data_collection",
-                            persist_directory=analysis_db_dir,
-                            embedding_function=engine["embeddings"]
-                        )
-                        docs = safe_chroma_search(vstore, user_prompt, search_type="mmr", k=15, fetch_k=50, lambda_mult=0.5)
-                    elif os.path.exists(os.path.join(target_db_dir, "chroma.sqlite3")):
-                        vstore = Chroma(persist_directory=target_db_dir, embedding_function=engine["embeddings"])
-                        docs = safe_chroma_search(vstore, user_prompt, search_type="mmr", k=15, fetch_k=50, lambda_mult=0.5)
-                    else:
-                        for root, dirs, files in os.walk(target_db_dir):
-                            if "chroma.sqlite3" in files:
-                                try:
-                                    sub_v = Chroma(persist_directory=root, embedding_function=engine["embeddings"])
-                                    sub_d = safe_chroma_search(sub_v, user_prompt, search_type="mmr", k=8, fetch_k=30, lambda_mult=0.5)
-                                    docs.extend(sub_d)
-                                except Exception:
-                                    pass
-                    
-                    # Pass FULL Master Forensic Report as absolute ground truth for the Chatbot
-                    # Priority 1: Active run's Master Report in session state memory
-                    full_report_text = ""
-                    if 'analysis_report' in st.session_state and st.session_state.analysis_report and len(st.session_state.analysis_report.strip()) > 100:
-                        full_report_text = st.session_state.analysis_report.strip()
-
-                    # Priority 2: Auto-saved report file in selected target ChromaDB directory
-                    if not full_report_text and session_report_file and os.path.exists(session_report_file):
-                        try:
-                            with open(session_report_file, "r", encoding="utf-8") as srf:
-                                full_report_text = srf.read().strip()
-                        except Exception:
-                            pass
-
-                    # Priority 3: Most recent timestamped report file in /reports directory
-                    if not full_report_text:
-                        reports_dir = os.path.join(os.getcwd(), "reports")
-                        if os.path.exists(reports_dir):
-                            rpt_files = sorted(
-                                [os.path.join(reports_dir, f) for f in os.listdir(reports_dir) if f.startswith("Forensic_Report_") and f.endswith(".md")],
-                                key=os.path.getmtime,
-                                reverse=True
+                    try:
+                        if os.path.exists(analysis_db_dir) and os.path.exists(os.path.join(analysis_db_dir, "chroma.sqlite3")) and engine.get("embeddings"):
+                            vstore = Chroma(
+                                collection_name="analysis_data_collection",
+                                persist_directory=analysis_db_dir,
+                                embedding_function=engine["embeddings"]
                             )
-                            if rpt_files:
-                                try:
-                                    with open(rpt_files[0], "r", encoding="utf-8") as srf:
-                                        full_report_text = srf.read().strip()
-                                except Exception:
-                                    pass
+                            docs = safe_chroma_search(vstore, user_prompt, search_type="mmr", k=12, fetch_k=40, lambda_mult=0.5)
+                        elif os.path.exists(os.path.join(target_db_dir, "chroma.sqlite3")) and engine.get("embeddings"):
+                            vstore = Chroma(persist_directory=target_db_dir, embedding_function=engine["embeddings"])
+                            docs = safe_chroma_search(vstore, user_prompt, search_type="mmr", k=12, fetch_k=40, lambda_mult=0.5)
+                        else:
+                            for root, dirs, files in os.walk(target_db_dir):
+                                if "chroma.sqlite3" in files and engine.get("embeddings"):
+                                    try:
+                                        sub_v = Chroma(persist_directory=root, embedding_function=engine["embeddings"])
+                                        sub_d = safe_chroma_search(sub_v, user_prompt, search_type="mmr", k=6, fetch_k=20, lambda_mult=0.5)
+                                        docs.extend(sub_d)
+                                    except Exception:
+                                        pass
+                    except Exception as chroma_err:
+                        print(f"[ChatBot Chroma Warning] Vector retrieval skipped: {chroma_err}")
 
-                    report_context = ""
-                    if full_report_text and len(full_report_text.strip()) > 100:
-                        report_context = (
-                            f"\n\n=========================================\n"
-                            f"=== MASTER INVESTIGATION REPORT CONTEXT ===\n"
-                            f"{full_report_text.strip()[:6000]}\n"
-                            f"=========================================\n"
+                # 2. SQLite Relational Evidence Ledger Keyword Retrieval (Deterministic Fallback)
+                try:
+                    from core.repositories.sqlite_db import ForensicDB
+                    db_candidates = [
+                        os.path.join(target_db_dir, "AE_Forensic.db") if target_db_dir else None,
+                        "AE_Forensic.db"
+                    ]
+                    for db_cand in db_candidates:
+                        if db_cand and os.path.exists(db_cand):
+                            f_db = ForensicDB(db_path=db_cand)
+                            active_cid = getattr(st.session_state, 'active_case_id', None)
+                            sql_matches = f_db.search_evidence(user_prompt, case_id=active_cid, limit=12)
+                            from langchain_core.documents import Document
+                            for rec in sql_matches:
+                                chunk_text = f"Hostname: {rec.hostname} | User: {rec.username} | EventID: {rec.event_id} | Timestamp (UTC): {rec.timestamp_utc}\nRaw Telemetry: {rec.raw_record_json[:500]}"
+                                docs.append(Document(page_content=chunk_text, metadata={"Source_CSV_File": f"SQLite_Ledger_{rec.evidence_id}"}))
+                            if sql_matches:
+                                break
+                except Exception as sql_err:
+                    print(f"[ChatBot SQLite Search Warning] {sql_err}")
+
+                # 3. Master Forensic Report Ground Truth Context
+                full_report_text = ""
+                if 'analysis_report' in st.session_state and st.session_state.analysis_report and len(st.session_state.analysis_report.strip()) > 100:
+                    full_report_text = st.session_state.analysis_report.strip()
+
+                if not full_report_text and session_report_file and os.path.exists(session_report_file):
+                    try:
+                        with open(session_report_file, "r", encoding="utf-8") as srf:
+                            full_report_text = srf.read().strip()
+                    except Exception:
+                        pass
+
+                if not full_report_text:
+                    reports_dir = os.path.join(os.getcwd(), "reports")
+                    if os.path.exists(reports_dir):
+                        rpt_files = sorted(
+                            [os.path.join(reports_dir, f) for f in os.listdir(reports_dir) if f.startswith("Forensic_Report_") and f.endswith(".md")],
+                            key=os.path.getmtime,
+                            reverse=True
                         )
+                        if rpt_files:
+                            try:
+                                with open(rpt_files[0], "r", encoding="utf-8") as srf:
+                                    full_report_text = srf.read().strip()
+                            except Exception:
+                                pass
 
-                    if docs or report_context:
-                        retrieved_context = "\n\n".join([
-                            f"--- [SOURCE: {doc.metadata.get('Source_CSV_File', 'Unknown')}] ---\n{doc.page_content}"
-                            for doc in docs
-                        ]) if docs else ""
-                        
-                        qa_prompt = f"""You are an expert AI Forensic Examiner assistant answering questions about an investigation.
+                # Build Context Payload
+                retrieved_context = "\n\n".join([
+                    f"--- [SOURCE: {doc.metadata.get('Source_CSV_File', 'Unknown')}] ---\n{doc.page_content}"
+                    for doc in docs[:15]
+                ]) if docs else "No specific raw chunk matched. Use Master Report."
 
-=== MASTER INVESTIGATION REPORT CONTEXT ===
-{full_report_text[:6000] if full_report_text else 'No Master Report Generated Yet'}
+                qa_prompt = f"""You are an expert Digital Forensics & Incident Response (DFIR) AI Examiner answering questions about an investigation.
 
-=== RETRIEVED SPECIFIC EVIDENCE CHUNKS ===
+=== MASTER INVESTIGATION REPORT ===
+{full_report_text[:8000] if full_report_text else 'No Master Report Generated Yet.'}
+
+=== RETRIEVED EVIDENCE TELEMETRY RECORDS ===
 {retrieved_context}
 
 === USER QUESTION ===
 {user_prompt}
 
 INSTRUCTIONS:
-1. Provide exact hostnames, usernames, timestamps, Event IDs, and file paths where applicable.
-2. Ensure your answer matches the findings in the Master Investigation Report and Evidence Chunks.
-3. Begin naturally and professionally. Do not invent details not supported by the context.
-4. If the answer cannot be determined from the provided context, state that clearly.
+1. Provide exact Hostnames, Usernames, Timestamps (UTC), Event IDs, and File Paths where applicable.
+2. Ensure your answer strictly matches the facts in the Master Investigation Report and Evidence Chunks.
+3. Be professional, direct, and concise. Do not invent details not present in the evidence.
+4. If the answer cannot be determined from the evidence, state what evidence is present and what is missing.
 
 FORENSIC RESPONSE:"""
 
-                        answer = engine["llm"].invoke(qa_prompt)
-                        doc_contents = [f"[SOURCE: {d.metadata.get('Source_CSV_File', 'Unknown')}]\n{d.page_content}" for d in docs]
+                raw_answer = engine["llm"].invoke(qa_prompt)
+                answer = raw_answer.content if hasattr(raw_answer, 'content') else str(raw_answer)
 
-                        st.session_state.qa_chat_history.append({"role": "user", "content": user_prompt})
-                        st.session_state.qa_chat_history.append({"role": "assistant", "content": answer, "docs": doc_contents})
-                    else:
-                        no_match_msg = "⚠️ No relevant evidence chunks found in the database for this query."
-                        st.session_state.qa_chat_history.append({"role": "user", "content": user_prompt})
-                        st.session_state.qa_chat_history.append({"role": "assistant", "content": no_match_msg, "docs": []})
+                if not answer or not answer.strip():
+                    answer = "I queried the forensic dataset but the model returned an empty response. Please verify your query terms or check the Master Report in Tab 2."
 
-                except Exception as qa_err:
-                    err_msg = f"🛑 Q&A query failed: {qa_err}"
-                    st.session_state.qa_chat_history.append({"role": "user", "content": user_prompt})
-                    st.session_state.qa_chat_history.append({"role": "assistant", "content": err_msg, "docs": []})
+                doc_contents = [f"[SOURCE: {d.metadata.get('Source_CSV_File', 'Unknown')}]\n{d.page_content}" for d in docs[:10]]
 
-            # Force immediate re-render so chat_container displays the new message pair above st.chat_input
-            st.rerun()
+                st.session_state.qa_chat_history.append({"role": "user", "content": user_prompt})
+                st.session_state.qa_chat_history.append({"role": "assistant", "content": answer, "docs": doc_contents})
+
+            except Exception as qa_err:
+                err_msg = f"🛑 Q&A query failed: {qa_err}"
+                st.session_state.qa_chat_history.append({"role": "user", "content": user_prompt})
+                st.session_state.qa_chat_history.append({"role": "assistant", "content": err_msg, "docs": []})
+
+        st.rerun()

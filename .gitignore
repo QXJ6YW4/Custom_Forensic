@@ -179,3 +179,11 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# AE Forensic AI Runtime Caches & Local Databases
+playbooks/.playbook_indicators_cache.json
+.playbook_indicators_cache.json
+*.db
+*.db-wal
+*.db-shm
+*.bak

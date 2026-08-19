@@ -2,17 +2,18 @@
 # Copyright (c) 2026 Arzan Elchidana. All Rights Reserved.
 # 
 # This file is part of AE_Forensic_AI.
-# 🛡️ EVTX Security Specialist Agent - Hybrid Pre-Filtering & Analysis Engine
+# 🛡️ EVTX Security Specialist Agent - Timeframe & Event Corroboration Engine
 # ==============================================================================
 # core/agents/evtx_agent.py
 
 import re
 from datetime import datetime
+from typing import Dict, List, Optional, Tuple, Any
 from langchain_core.prompts import ChatPromptTemplate
 
 EVTX_PROMPT = ChatPromptTemplate.from_template(r"""
 You are the 🛡️ EVTX Security Specialist Agent acting as the primary Behavioral Analysis & Event Sorting Brain for Windows Event Logs.
-Your task is to analyze the pre-filtered, chronologically sorted EVTX security events provided below and synthesize a high-confidence behavioral report.
+Your task is to analyze all pre-filtered, chronologically sorted EVTX security events provided below and synthesize a high-confidence behavioral report.
 
 {context_injection}
 {playbook_text}
@@ -37,7 +38,39 @@ CRITICAL OUTPUT REQUIREMENTS:
 """)
 
 
-def parse_evtx_line_python(line: str) -> dict:
+def extract_timeframe_window(case_context: str) -> Tuple[Optional[datetime], Optional[datetime]]:
+    """Extracts start and end timestamps from case context or triage window."""
+    if not case_context:
+        return None, None
+
+    ts_matches = re.findall(r'\b(\d{4}-\d{2}-\d{2}[\sT]\d{2}:\d{2}:\d{2})\b', case_context)
+    if len(ts_matches) >= 2:
+        try:
+            dts = [datetime.strptime(m.replace('T', ' '), "%Y-%m-%d %H:%M:%S") for m in ts_matches[:2]]
+            return min(dts), max(dts)
+        except ValueError:
+            pass
+    return None, None
+
+
+def extract_dynamic_rule_indicators(playbook_text: str, sigma_rules: str) -> List[Tuple[str, str]]:
+    """Extracts dynamic rule indicators and keywords from Sigma and Playbook text."""
+    indicators = []
+    combined_rules = f"{playbook_text}\n{sigma_rules}"
+
+    for line in combined_rules.splitlines():
+        line_clean = line.strip()
+        if not line_clean:
+            continue
+        if "title:" in line_clean.lower() or "name:" in line_clean.lower() or "rule" in line_clean.lower():
+            rule_name = re.sub(r'^(?:title|name|rule)[:\-]\s*', '', line_clean, flags=re.IGNORECASE).strip(' "\'')
+            if len(rule_name) > 3:
+                indicators.append((rule_name.lower(), f"🚨 [SIGMA / PLAYBOOK: {rule_name}]"))
+
+    return indicators
+
+
+def parse_evtx_line_python(line: str) -> Optional[Dict[str, Any]]:
     """Extracts structured fields from an EVTX log row using Python regex."""
     line_str = line.strip()
     if not line_str or len(line_str) < 5:
@@ -47,7 +80,6 @@ def parse_evtx_line_python(line: str) -> dict:
     eid_match = re.search(r'(?:EventID|Event ID|EID|EventCode)[:=]?\s*["\']?(\d+)\b', line_str, re.IGNORECASE)
     event_id = int(eid_match.group(1)) if eid_match else None
 
-    # Fallback: Check EvtxECmd CSV column positions
     if event_id is None:
         parts = line_str.split(',')
         if len(parts) >= 3:
@@ -57,7 +89,7 @@ def parse_evtx_line_python(line: str) -> dict:
                     event_id = int(part_clean)
                     break
 
-    # 2. Extract Timestamp (ISO or standard format)
+    # 2. Extract Timestamp
     dt_obj = None
     ts_match = re.search(r'\b(\d{4}-\d{2}-\d{2}[\sT]\d{2}:\d{2}:\d{2}(?:\.\d+)?)\b', line_str)
     if ts_match:
@@ -107,12 +139,11 @@ def parse_evtx_line_python(line: str) -> dict:
     }
 
 
-def pre_filter_evtx_events(batch_text: str) -> str:
+def pre_filter_evtx_events(batch_text: str, case_context: str = "", playbook_text: str = "", sigma_rules: str = "") -> str:
     """
     Python Deterministic Pre-Filtering Engine.
-    Filters raw lines against Knowledge.yaml Event IDs, correlates threats, and sorts chronologically.
+    Filters raw lines against Knowledge.yaml Event IDs, correlates threats, and strictly enforces timeframe window.
     """
-    # High-Priority Security Event IDs defined in Knowledge.yaml
     CRITICAL_EVTX_EIDS = {
         1102: "🚨 [Security Log Cleared]",
         104:  "🚨 [System Log Cleared]",
@@ -134,25 +165,43 @@ def pre_filter_evtx_events(batch_text: str) -> str:
         4648: "🔄 [Logon with Explicit Credentials]"
     }
 
+    start_time, end_time = extract_timeframe_window(case_context)
+    dynamic_rules = extract_dynamic_rule_indicators(playbook_text, sigma_rules)
+
     parsed_events = []
-    lines = batch_text.split("\n")
+    lines = batch_text.splitlines()
 
     for line in lines:
         parsed = parse_evtx_line_python(line)
         if not parsed:
             continue
 
+        # Strict timeframe enforcement
+        if start_time and end_time and parsed["dt_obj"]:
+            if not (start_time <= parsed["dt_obj"] <= end_time):
+                continue
+
         eid = parsed["event_id"]
         line_lower = parsed["raw_line"].lower()
-
-        # Check if line matches Knowledge.yaml EIDs or high-risk threat keywords
         matched_rule = None
-        if eid in CRITICAL_EVTX_EIDS:
+
+        # Check dynamic rules from Sigma and Playbooks first
+        for keyword, rule_tag in dynamic_rules:
+            if keyword in line_lower:
+                matched_rule = rule_tag
+                break
+
+        # Check static critical EIDs
+        if not matched_rule and eid in CRITICAL_EVTX_EIDS:
             matched_rule = CRITICAL_EVTX_EIDS[eid]
             if eid == 4625 and parsed["failure_code"]:
                 matched_rule += f" (Failure Code: {parsed['failure_code']})"
-        elif any(kw in line_lower for kw in ["psexec", "mimikatz", "procdump", "reg save", "downloadstring", "-encodedcommand", "vssadmin"]):
+        elif not matched_rule and any(kw in line_lower for kw in ["psexec", "mimikatz", "procdump", "reg save", "downloadstring", "-encodedcommand", "vssadmin"]):
             matched_rule = "🚨 [Threat Keyword Match]"
+
+        # Retain if within timeframe or matches rule
+        if not matched_rule and (start_time and end_time):
+            matched_rule = f"📋 [Security Event EID {eid or 'N/A'}]"
 
         if matched_rule:
             parsed["matched_rule"] = matched_rule
@@ -161,41 +210,41 @@ def pre_filter_evtx_events(batch_text: str) -> str:
     if not parsed_events:
         return "No anomalous domain activity recorded."
 
-    # Sort events strictly by timestamp using Python
     parsed_events.sort(key=lambda x: x["dt_obj"] if x["dt_obj"] else datetime.min)
 
-    # Prioritize high-risk events (Failed logons, log clearing, admin logons, threat hits) over generic background logons
-    if len(parsed_events) > 60:
-        high_priority = [e for e in parsed_events if e.get("event_id") in [1102, 104, 4625, 4672, 4720, 4732, 7045, 4688, 4104, 5861] or "Threat" in str(e.get("matched_rule")) or "Failed" in str(e.get("matched_rule"))]
+    # Prioritize high-risk events if count is large
+    if len(parsed_events) > 80:
+        high_priority = [e for e in parsed_events if e.get("event_id") in [1102, 104, 4625, 4672, 4720, 4724, 4732, 4728, 7045, 4688, 4104, 5861] or "Threat" in str(e.get("matched_rule")) or "Failed" in str(e.get("matched_rule"))]
         general_events = [e for e in parsed_events if e not in high_priority]
-        parsed_events = (high_priority + general_events)[:60]
+        parsed_events = (high_priority + general_events)[:80]
         parsed_events.sort(key=lambda x: x["dt_obj"] if x["dt_obj"] else datetime.min)
 
-    # Format structured block for LLM prompt
-    formatted_blocks = []
-    for ev in parsed_events:
-        formatted_blocks.append(
-            f"[{ev['timestamp_str']}] Host: {ev['computer']} | User: {ev['user']} | IP: {ev['ip_addr']} | "
-            f"Rule: {ev['matched_rule']} | Event: {ev['raw_line'][:250]}"
-        )
+    formatted_blocks = [
+        f"[{ev['timestamp_str']}] Host: {ev['computer']} | User: {ev['user']} | IP: {ev['ip_addr']} | "
+        f"Rule: {ev['matched_rule']} | Event: {ev['raw_line'][:250]}"
+        for ev in parsed_events
+    ]
 
     return "\n".join(formatted_blocks)
 
 
-def run_evtx_agent(batch_text: str, map_llm, case_context="", playbook_text="", sigma_rules=""):
-    """Executes the 🛡️ EVTX Security Specialist Agent with Python Pre-Filtering."""
+def run_evtx_agent(batch_text: str, map_llm, case_context: str = "", playbook_text: str = "", sigma_rules: str = "") -> str:
+    """Executes the 🛡️ EVTX Security Specialist Agent with timeframe and rule pre-filtering."""
     if not batch_text or len(batch_text.strip()) < 10:
         return "No anomalous domain activity recorded."
 
-    # Step 1: Execute Python Pre-Filtering and Exact Timestamp Sorting
-    structured_events = pre_filter_evtx_events(batch_text)
+    structured_events = pre_filter_evtx_events(
+        batch_text=batch_text,
+        case_context=case_context,
+        playbook_text=playbook_text,
+        sigma_rules=sigma_rules
+    )
     if structured_events == "No anomalous domain activity recorded.":
         return "No anomalous domain activity recorded."
 
-    # Step 2: Invoke LLM on Structured, Chronological Findings
-    context_injection = f"CRITICAL CASE INTELLIGENCE:\n{case_context}\n" if case_context else ""
+    context_injection = f"CRITICAL CASE TIMEFRAME & INTELLIGENCE:\n{case_context}\n" if case_context else ""
     chain = EVTX_PROMPT | map_llm
-    
+
     return str(chain.invoke({
         "context": structured_events,
         "context_injection": context_injection,

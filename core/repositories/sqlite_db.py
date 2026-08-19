@@ -29,7 +29,9 @@ class ForensicDB:
         conn = sqlite3.connect(self.db_path, timeout=30.0)
         conn.execute("PRAGMA foreign_keys = ON;")
         conn.execute("PRAGMA journal_mode = WAL;")
-        conn.execute("PRAGMA cache_size = -64000;")  # Max 64 MB RAM cache limit
+        conn.execute("PRAGMA synchronous = NORMAL;")
+        conn.execute("PRAGMA temp_store = MEMORY;")
+        conn.execute("PRAGMA cache_size = -64000;")  # 64 MB RAM cache limit
         conn.row_factory = sqlite3.Row
         return conn
 
@@ -84,6 +86,13 @@ class ForensicDB:
                 UNIQUE(source_file_sha256, original_row_number)
             );
             """)
+
+            # Compound Indices for Instant Lookups & Timeline Sorting
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_evidence_case_host ON evidence_ledger(case_id, hostname);")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_evidence_case_eid ON evidence_ledger(case_id, event_id);")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_evidence_timestamp ON evidence_ledger(timestamp_utc);")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_evidence_case_id ON evidence_ledger(case_id);")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_source_files_case ON source_files(case_id);")
 
             # Database-Level Immutability Triggers for Evidence Ledger
             cursor.execute("""
@@ -376,6 +385,54 @@ class ForensicDB:
         finally:
             conn.close()
         return None
+
+    def search_evidence(self, query_str: str, case_id: Optional[str] = None, limit: int = 30) -> List[EvidenceRecord]:
+        """Searches evidence records by keyword, hostname, username, or event ID."""
+        conn = self._get_connection()
+        try:
+            tokens = [t.strip() for t in query_str.split() if len(t.strip()) > 2]
+            if not tokens:
+                tokens = [query_str.strip()]
+            
+            where_clauses = []
+            params = []
+            
+            if case_id:
+                where_clauses.append("case_id = ?")
+                params.append(case_id)
+                
+            token_clauses = []
+            for t in tokens[:5]:
+                token_clauses.append("(raw_record_json LIKE ? OR hostname LIKE ? OR username LIKE ? OR event_id LIKE ?)")
+                p = f"%{t}%"
+                params.extend([p, p, p, p])
+                
+            if token_clauses:
+                where_clauses.append(f"({' OR '.join(token_clauses)})")
+                
+            where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+            sql = f"SELECT * FROM evidence_ledger {where_sql} ORDER BY original_row_number ASC LIMIT ?;"
+            params.append(limit)
+            
+            rows = conn.execute(sql, params).fetchall()
+            return [
+                EvidenceRecord(
+                    evidence_id=r["evidence_id"],
+                    record_sha256=r["record_sha256"],
+                    source_file_sha256=r["source_file_sha256"],
+                    case_id=r["case_id"],
+                    original_row_number=r["original_row_number"],
+                    timestamp_utc=r["timestamp_utc"],
+                    hostname=r["hostname"],
+                    username=r["username"],
+                    event_id=r["event_id"],
+                    raw_record_json=r["raw_record_json"],
+                    normalized_fields_json=r["normalized_fields_json"]
+                )
+                for r in rows
+            ]
+        finally:
+            conn.close()
 
     # --------------------------------------------------------------------------
     # FINDINGS & RELATIONAL JUNCTION OPERATIONS
