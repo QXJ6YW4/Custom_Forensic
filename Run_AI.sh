@@ -17,6 +17,8 @@ cd /Users/aelchi91/Documents/AI_Activity/Custom_Forensic/
 #source venv/bin/activate
 
 # 3. Clear Bytecode Cache
+# Remove workspace cache and pycache
+rm -rf .antigravity .codeium .cascade
 find . -type d -name "__pycache__" -exec rm -r {} +
 
 # 4. Speedup & Strict Memory Cap Flags for Ollama GPU Acceleration (Capped to ~15GB RAM)

@@ -1,4 +1,4 @@
-# ==============================================================================
+ # ==============================================================================
 # Copyright (c) 2026 Arzan Elchidana. All Rights Reserved.
 # 
 # This file is part of AE_Forensic_AI.
@@ -28,7 +28,8 @@ CRITICAL FORENSIC REQUIREMENTS:
 3. FOR EVERY ACCESS EVENT, INCLUDE:
    - Exact Timestamp (`YYYY-MM-DD HH:MM:SS` UTC)
    - Computer / Hostname
-   - User Account (extracted from path or metadata)
+   - User Account (extracted from path or metadata) 
+   - TargetIDAbsolutePath
    - Exact Target File Path / Local Path / UNC Network Share
    - Matched Rule / Heuristic or "Baseline File Access"
    - Source CSV File (e.g. `20260731165915_AutomaticDestinations.csv`, `20260731165916_LECmd_Output.csv`)
@@ -98,19 +99,24 @@ def parse_lnk_line_python(line: str) -> Optional[Dict[str, Any]]:
     if csv_match:
         source_csv = csv_match.group(1).strip()
 
-    # 4. Extract Target Path (Space-Safe field matching)
+    # 4. Extract Target Path (Prioritize TargetIDAbsolutePath, then LocalPath/NetworkPath)
     target_path = "N/A"
     field_path_match = re.search(
-        r'(?:LocalPath|NetworkPath|TargetPath|Target|CommonPath|Path)[:=]\s*([a-zA-Z]:\\[^|,\r\n]+|\\\\[^|,\r\n]+)', 
+        r'(?:TargetIDAbsolutePath|TargetID|LocalPath|NetworkPath|TargetPath|Target|CommonPath|Path)[:=]\s*([a-zA-Z]:\\[^|,\r\n]+|\\\\[^|,\r\n]+)', 
         line_str, 
         re.IGNORECASE
     )
     if field_path_match:
         target_path = field_path_match.group(1).strip(' "\'\t')
     else:
-        raw_path_match = re.search(r'([a-zA-Z]:\\(?:[^<>:"/\\|?*\r\n]+\\)*[^<>:"/\\|?*\r\n]+|\\\\[^<>:"/\\|?*\r\n]+\\(?:[^<>:"/\\|?*\r\n]+\\)*[^<>:"/\\|?*\r\n]+)', line_str)
-        if raw_path_match:
-            target_path = raw_path_match.group(1).strip(' "\'\t')
+        # Check for TargetIDAbsolutePath without drive letter prefix if any
+        tid_match = re.search(r'TargetIDAbsolutePath[:=]\s*([^|,\r\n]+)', line_str, re.IGNORECASE)
+        if tid_match and len(tid_match.group(1).strip()) > 3:
+            target_path = tid_match.group(1).strip(' "\'\t')
+        else:
+            raw_path_match = re.search(r'([a-zA-Z]:\\(?:[^<>:"/\\|?*\r\n]+\\)*[^<>:"/\\|?*\r\n]+|\\\\[^<>:"/\\|?*\r\n]+\\(?:[^<>:"/\\|?*\r\n]+\\)*[^<>:"/\\|?*\r\n]+)', line_str)
+            if raw_path_match:
+                target_path = raw_path_match.group(1).strip(' "\'\t')
 
     # 5. Extract User Account
     user = "N/A"
