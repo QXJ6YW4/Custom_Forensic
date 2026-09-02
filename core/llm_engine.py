@@ -33,16 +33,17 @@ def refresh_ollama_connection(
     model_name="qwen2.5:14b", 
     embed_model_name="nomic-embed-text", 
     ollama_url="http://127.0.0.1:11434", 
-    map_model_name="qwen2.5-coder:7b"
+    map_model_name="qwen2.5-coder:7b",
+    verifier_model_name=""
 ):
-    """Establishes connections for asymmetric sub-agent extractions & master synthesis."""
+    """Establishes connections for asymmetric sub-agent extractions, master synthesis, and verification audit."""
     try:
         if not map_model_name:
             map_model_name = "qwen2.5-coder:7b"
 
         embeddings = OllamaEmbeddings(model=embed_model_name, base_url=ollama_url)
         
-        # Synthesis LLM: (32K context window = ~131,000 chars capacity, calibrated 4,096 token output budget for high-speed multi-pass generation)
+        # Synthesis LLM: (32K context window = ~131,000 chars capacity, calibrated 4,096 token output budget)
         llm = OllamaLLM(
             model=model_name,
             base_url=ollama_url,
@@ -66,9 +67,23 @@ def refresh_ollama_connection(
             client_kwargs={"timeout": 180.0}
         )
 
-        return {"llm": llm, "map_llm": map_llm, "embeddings": embeddings, "status": "connected"}
+        # Verifier LLM: (Independent Auditor model for adversarial completeness and citation checking)
+        verifier_llm = None
+        if verifier_model_name and verifier_model_name != model_name:
+            verifier_llm = OllamaLLM(
+                model=verifier_model_name,
+                base_url=ollama_url,
+                temperature=0.0,
+                num_ctx=32768,
+                num_predict=4096,
+                timeout=300.0,
+                request_timeout=300.0,
+                client_kwargs={"timeout": 300.0}
+            )
+
+        return {"llm": llm, "map_llm": map_llm, "verifier_llm": verifier_llm, "embeddings": embeddings, "status": "connected"}
     except Exception as e:
-        return {"llm": None, "map_llm": None, "embeddings": None, "status": f"error: {str(e)}"}
+        return {"llm": None, "map_llm": None, "verifier_llm": None, "embeddings": None, "status": f"error: {str(e)}"}
 
 def verify_ollama_context(ollama_url, model_name, required_ctx=16384):
     """Verifies model availability and parameters via Ollama REST API before running synthesis."""
@@ -294,22 +309,31 @@ def _run_sub_agent_safe(agent_func, domain_name, text_list, llm, case_context=""
                 h_match = re.search(r'(?:Computer|Host|Machine|ComputerName)[:=]\s*([^\s,;"]+)', line_str, re.IGNORECASE)
                 if h_match:
                     failed_hosts.add(h_match.group(1).strip(' "\'\r\n'))
-                u_match = re.search(r'(?:TargetUserName|UserName|User|Account|Target)[:=]\s*["\']?([^\s,"\|\'\:]+)', line_str, re.IGNORECASE)
-                if u_match:
-                    val_u = u_match.group(1).strip(' "\'\r\n')
-                    if val_u and not val_u.endswith('$') and 'dwm-' not in val_u.lower() and 'umfd-' not in val_u.lower():
-                        failed_users.add(val_u)
+                from core.utils import extract_best_username
+                cand_u = extract_best_username(line_str)
+                if cand_u and cand_u != "N/A" and not cand_u.endswith('$') and 'dwm-' not in cand_u.lower() and 'umfd-' not in cand_u.lower():
+                    failed_users.add(cand_u)
                 ip_match = re.search(r'(?:IpAddress|RemoteHost|SourceIp|Ip)[:=]\s*([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})', line_str, re.IGNORECASE)
                 if ip_match:
                     failed_ips.add(ip_match.group(1).strip())
 
             # Account Persistence & Tweaks (EID 4720, 4722, 4724, 4726, 4738, 4740, 4723)
             elif eid in [4720, 4722, 4724, 4726, 4738, 4740, 4723]:
-                account_persistence_events.add(f"EID {eid}: {line_str[:140]}")
+                from core.utils import extract_evtx_account_roles
+                roles = extract_evtx_account_roles(line_str, event_id=eid)
+                t_u = roles.get("target_user", "Admin")
+                c_u = roles.get("creator_user", "N/A")
+                c_str = f" created by `{c_u}`" if c_u != "N/A" else ""
+                account_persistence_events.add(f"EID {eid}: User Account `{t_u}`{c_str}")
 
             # Privilege Escalation (EID 4728, 4732, 4756)
             elif eid in [4728, 4732, 4756]:
-                priv_esc_events.add(f"EID {eid}: {line_str[:140]}")
+                from core.utils import extract_evtx_account_roles
+                roles = extract_evtx_account_roles(line_str, event_id=eid)
+                t_u = roles.get("target_user", "Admin")
+                c_u = roles.get("creator_user", "N/A")
+                c_str = f" added by `{c_u}`" if c_u != "N/A" else ""
+                priv_esc_events.add(f"EID {eid}: User `{t_u}` added to Privileged Security Group{c_str}")
 
             # Session Tracking for Correlated Access (EID 4624 Type 3 Network / Type 10 RDP)
             if eid == 4624 and logon_type in [3, 10] and logon_id:
@@ -660,7 +684,22 @@ class OpenStageTracker:
                     st.info(f"⚡ **{self.current_label}** — ⏱️ `{elapsed}s` elapsed")
 
 
-def analyze_logs(vectorstore, llm, case_context="", ui_placeholder=None, sigma_db=None, in_memory_batches=None, map_llm=None, telemetry_placeholder=None, stage_tracker=None, ollama_url="http://127.0.0.1:11434", embed_model_name="nomic-embed-text", enable_verification=True):
+def analyze_logs(
+    vectorstore, 
+    llm, 
+    case_context="", 
+    ui_placeholder=None, 
+    sigma_db=None, 
+    in_memory_batches=None, 
+    map_llm=None, 
+    verifier_llm=None,
+    verifier_model_name="",
+    telemetry_placeholder=None, 
+    stage_tracker=None, 
+    ollama_url="http://127.0.0.1:11434", 
+    embed_model_name="nomic-embed-text", 
+    enable_verification=True
+):
     """Executes High-Speed Multi-Agent Analysis Pipeline.
     
     Groups evidence into domain-isolated buckets (EVTX, MFT, LNK, Execution, Registry)
@@ -782,10 +821,11 @@ def analyze_logs(vectorstore, llm, case_context="", ui_placeholder=None, sigma_d
         # Programmatically extract unique actual hostnames from evidence batches
         from core.utils import extract_programmatic_hostnames, extract_programmatic_usernames
         detected_hostnames = extract_programmatic_hostnames(flat_batches)
+        synthesis_case_context = case_context
         if detected_hostnames:
             hosts_str = ", ".join(detected_hostnames)
             host_subsections = "\n".join([f"### Host: {h}" for h in detected_hostnames])
-            case_context = (case_context + "\n\n" if case_context else "") + (
+            synthesis_case_context = (synthesis_case_context + "\n\n" if synthesis_case_context else "") + (
                 f"🚨 MANDATORY MULTI-HOST REPORTING DIRECTIVE:\n"
                 f"The evidence contains logs from the following {len(detected_hostnames)} unique hosts: [{hosts_str}].\n"
                 f"YOU MUST CREATE A DEDICATED SUB-SECTION IN SECTION 5 ('Host-by-Host Technical Analysis') FOR EVERY SINGLE ONE OF THESE {len(detected_hostnames)} HOSTS:\n"
@@ -798,7 +838,7 @@ def analyze_logs(vectorstore, llm, case_context="", ui_placeholder=None, sigma_d
         detected_usernames = extract_programmatic_usernames(flat_batches)
         if detected_usernames:
             users_str = ", ".join(detected_usernames)
-            case_context = (case_context + "\n\n" if case_context else "") + f"PROGRAMMATICALLY DETECTED ACTUAL EVIDENCE USERNAMES (DO NOT USE USER01/USER02): [{users_str}]"
+            synthesis_case_context = (synthesis_case_context + "\n\n" if synthesis_case_context else "") + f"PROGRAMMATICALLY DETECTED ACTUAL EVIDENCE USERNAMES (DO NOT USE USER01/USER02): [{users_str}]"
             print(f"[Lead Synthesis] 👤 Programmatically Detected {len(detected_usernames)} Unique Usernames: {detected_usernames}")
 
         # STAGE 4: DOMAIN SPECIALIST SUB-AGENT EXECUTION PHASE (STRICT SEQUENTIAL EXAMINER FLOW)
@@ -1024,7 +1064,10 @@ def analyze_logs(vectorstore, llm, case_context="", ui_placeholder=None, sigma_d
         final_report = run_master_synthesis(
             filtered_context=filtered_context,
             llm=llm,
-            case_context=case_context,
+            verifier_llm=verifier_llm,
+            verifier_model_name=verifier_model_name,
+            drafter_model_name=reduce_model_label,
+            case_context=synthesis_case_context,
             playbook_text=playbook_text,
             db_context=db_context,
             enable_verification=enable_verification,
@@ -1037,8 +1080,8 @@ def analyze_logs(vectorstore, llm, case_context="", ui_placeholder=None, sigma_d
         
         # Unload LLM from GPU VRAM before embedding operations (Protection 2: Prevent Model Thrashing & Overheating)
         unload_ollama_vram(ollama_url=ollama_url, model_name=reduce_model_label)
-
-
+        if verifier_model_name and verifier_model_name != reduce_model_label:
+            unload_ollama_vram(ollama_url=ollama_url, model_name=verifier_model_name)
 
         # Unload embedding model when done to keep GPU/CPU memory clean
         unload_ollama_vram(ollama_url=ollama_url, model_name=embed_model_name)

@@ -12,8 +12,14 @@ import datetime
 import threading
 import subprocess
 import warnings
+import difflib
 import streamlit as st
+import streamlit.components.v1 as components
 import polars as pl
+
+from core.services.case_service import CaseService
+from core.services.audit_service import AuditExportService
+from core.services.qa_service import ForensicQAService
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 try:
@@ -222,6 +228,15 @@ if 'evtx_case_context' not in st.session_state:
     st.session_state.evtx_case_context = ""
 if 'run_phase2_mode' not in st.session_state:
     st.session_state.run_phase2_mode = False
+if 'qa_indexing_status' not in st.session_state:
+    st.session_state.qa_indexing_status = {
+        "status": "idle",  # "idle", "indexing", "completed", "error"
+        "current": 0,
+        "total": 0,
+        "percent": 0,
+        "error_msg": "",
+        "db_dir": ""
+    }
 if 'specialist_agent_outputs' not in st.session_state:
     st.session_state.specialist_agent_outputs = []
 
@@ -245,19 +260,34 @@ with st.sidebar:
     ollama_url = st.text_input("Ollama Base URL", value="http://localhost:11434", disabled=st.session_state.is_analyzing)
     available_models = get_installed_ollama_models(ollama_url)
     
-    # Lead Synthesis & Chatbot Model
+    # Lead Synthesis & Chatbot Model (Drafter)
     model_name = st.selectbox(
-        "Lead Synthesis & Chat Model (Master Report & Q&A)", 
+        "Lead Synthesis & Chat Model (Master Report Drafter)", 
         options=available_models if available_models else ["gemma4:latest"], 
         index=0 if available_models else 0, 
         disabled=st.session_state.is_analyzing,
-        help="High-capacity model (e.g., gemma4:12b, llama3.1:8b) used for Master Report reasoning and Q&A Chatbot."
+        help="High-capacity model (e.g., qwen3.5:9b-mlx, qwen2.5-coder:7b) used for Master Report narrative synthesis and Q&A Chatbot."
+    )
+
+    # Lead Verifier & Auditor Model (Adversarial Quality Check)
+    verifier_default_idx = 0
+    for idx, m in enumerate(available_models):
+        if any(v_kw in m.lower() for v_kw in ["foundation", "reasoning", "sec", "deepseek", "14b", "8b", "llama3"]):
+            verifier_default_idx = idx
+            break
+
+    verifier_model_name = st.selectbox(
+        "Lead Verifier & Auditor Model (Adversarial Quality Assurance)",
+        options=available_models if available_models else ["gemma4:latest"],
+        index=verifier_default_idx if available_models else 0,
+        disabled=st.session_state.is_analyzing,
+        help="Specialized cybersecurity reasoning model (e.g., axonvertex/Foundation-Sec-8B-Reasoning) used by LangGraph Verifier Node for independent adversarial completeness and citation audits."
     )
     
     # Specialist Sub-Agent Extraction Model
     sub_agent_default_idx = 0
     for idx, m in enumerate(available_models):
-        if any(fast in m.lower() for fast in ["qwen", "llama3.2", "mistral", "3b", "7b"]):
+        if any(fast in m.lower() for fast in ["coder", "qwen2.5-coder", "7b", "3b"]):
             sub_agent_default_idx = idx
             break
 
@@ -266,7 +296,7 @@ with st.sidebar:
         options=available_models if available_models else ["gemma4:latest"],
         index=sub_agent_default_idx if available_models else 0,
         disabled=st.session_state.is_analyzing,
-        help="Lightweight, fast model (e.g. qwen2.5:7b, llama3.2:3b) used by the 5 Specialist Sub-Agents for high-speed evidence extraction."
+        help="Lightweight, fast model (e.g. qwen2.5-coder:7b, qwen2.5:7b) used by the 5 Specialist Sub-Agents for high-speed evidence extraction."
     )
 
     # Dynamic Ollama Embedding Model Selectbox
@@ -292,10 +322,10 @@ with st.sidebar:
     )
 
     enable_verification = st.checkbox(
-        "Enable LangGraph Self-Correction & Completeness Audit Loop",
+        "Enable Dual-Model LangGraph Verification & Audit Loop",
         value=True,
         disabled=st.session_state.is_analyzing,
-        help="Runs the LangGraph Verifier Node to audit host coverage, event completeness, and table formatting with automatic revision loops."
+        help="Runs the independent Verifier Node to audit tool citations, host coverage, and event completeness."
     )
 
     if st.button("🧹 Flush Ollama VRAM & Free RAM", use_container_width=True, disabled=st.session_state.is_analyzing, help="Instantly unmounts all loaded LLM models from Ollama VRAM/RAM to free up system memory."):
@@ -303,6 +333,7 @@ with st.sidebar:
             from core.llm_engine import unload_ollama_vram
             unload_ollama_vram(ollama_url=ollama_url, model_name=model_name)
             unload_ollama_vram(ollama_url=ollama_url, model_name=map_model_name)
+            unload_ollama_vram(ollama_url=ollama_url, model_name=verifier_model_name)
             unload_ollama_vram(ollama_url=ollama_url, model_name=embed_model_name)
             import gc
             gc.collect()
@@ -317,7 +348,13 @@ with st.sidebar:
     
     # Evidence Database
     st.markdown("**Evidence Database**")
-    if st.session_state.get('vectorstore') is not None:
+    idx_info = st.session_state.get('qa_indexing_status', {})
+    if idx_info.get("status") == "indexing":
+        st.sidebar.info(f"🔄 **Vector Indexing:** {idx_info.get('current', 0):,}/{idx_info.get('total', 0):,} chunks ({idx_info.get('percent', 0)}%)")
+        st.sidebar.progress(idx_info.get('percent', 0) / 100.0)
+    elif idx_info.get("status") == "completed":
+        st.sidebar.success(f"✅ ChromaDB Active ({idx_info.get('total', 0):,} chunks ready for Chatbot)")
+    elif st.session_state.get('vectorstore') is not None:
         try:
             doc_count = st.session_state.vectorstore._collection.count()
             st.sidebar.metric("🗄️ ChromaDB Indexed Documents", f"{doc_count:,}")
@@ -411,8 +448,8 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# 4 Executive KPI Stat Cards
-col_k1, col_k2, col_k3, col_k4 = st.columns(4)
+# 5 Executive KPI Stat Cards
+col_k1, col_k2, col_k3, col_k4, col_k5 = st.columns(5)
 with col_k1:
     st.markdown("""
     <div class="kpi-card">
@@ -423,18 +460,25 @@ with col_k1:
 with col_k2:
     st.markdown(f"""
     <div class="kpi-card">
-        <div class="kpi-label">Extraction Sub-Model</div>
+        <div class="kpi-label">Sub-Agent Extraction</div>
         <div class="kpi-value">{map_model_name}</div>
     </div>
     """, unsafe_allow_html=True)
 with col_k3:
     st.markdown(f"""
     <div class="kpi-card">
-        <div class="kpi-label">Lead Synthesis Model</div>
+        <div class="kpi-label">Lead Drafter</div>
         <div class="kpi-value">{model_name}</div>
     </div>
     """, unsafe_allow_html=True)
 with col_k4:
+    st.markdown(f"""
+    <div class="kpi-card">
+        <div class="kpi-label">Lead Verifier</div>
+        <div class="kpi-value">{verifier_model_name}</div>
+    </div>
+    """, unsafe_allow_html=True)
+with col_k5:
     st.markdown(f"""
     <div class="kpi-card">
         <div class="kpi-label">Embedding Engine</div>
@@ -444,9 +488,10 @@ with col_k4:
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-tab1, tab2, tab3, tab4 = st.tabs([
+tab1, tab2, tab_review, tab3, tab4 = st.tabs([
     "🚀 Incident Analysis Pipeline", 
     "📝 Master Forensic Report", 
+    "🛡️ Analyst Review & Triage",
     "💬 Interactive Evidence Q&A",
     "🛠️ Live Telemetry & Streaming Debug"
 ])
@@ -515,18 +560,21 @@ with tab4:
     stream_box = st.empty()
 
 @st.dialog("🤖 Pre-Flight AI Model Selection Confirmation")
-def confirm_models_dialog(lead_model, sub_model, embed_model):
-    st.markdown("Please review and confirm your AI model configuration before starting the forensic analysis pipeline:")
+def confirm_models_dialog(lead_model, verifier_model, sub_model, embed_model):
+    st.markdown("Please review and confirm your multi-model AI configuration before starting the forensic analysis pipeline:")
     st.divider()
     col_a, col_b = st.columns(2)
     with col_a:
         st.markdown(f"**⚡ Sub-Agent Extraction Model:**\n`{sub_model}`")
         st.caption("Used by the 5 Specialist Sub-Agents for high-speed evidence extraction.")
+        st.markdown(f"**🔍 Embedding Model:**\n`{embed_model}`")
+        st.caption("Local model for vector retrieval & evidence search.")
     with col_b:
-        st.markdown(f"**🧠 Lead Synthesis & Chat Model:**\n`{lead_model}`")
-        st.caption("High-capacity model used for Master Report reasoning & Q&A Chatbot.")
+        st.markdown(f"**🧠 Lead Drafter Model:**\n`{lead_model}`")
+        st.caption("High-capacity model used for Master Report synthesis & Q&A.")
+        st.markdown(f"**🛡️ Lead Verifier Model:**\n`{verifier_model}`")
+        st.caption("Cybersecurity reasoning model for adversarial quality assurance.")
     
-    st.markdown(f"**🔍 Embedding Model:** `{embed_model}`")
     st.divider()
     
     col_confirm, col_cancel = st.columns(2)
@@ -620,7 +668,7 @@ with tab1:
             if not has_files:
                 st.warning("⚠️ Please upload CSV files or select an evidence directory before running analysis.")
                 st.stop()
-            confirm_models_dialog(model_name, map_model_name, embed_model_name)
+            confirm_models_dialog(model_name, verifier_model_name, map_model_name, embed_model_name)
 
     # Telemetry and Progress UI elements placed DIRECTLY AFTER the Start Button
     if st.session_state.is_analyzing:
@@ -662,7 +710,7 @@ with tab1:
             stage_tracker.start_stage("Stage 1/5: Threat Intelligence & SIMD Rule Engine")
 
             # Connect to Ollama
-            engine = refresh_ollama_connection(model_name, embed_model_name, ollama_url, map_model_name=map_model_name)
+            engine = refresh_ollama_connection(model_name, embed_model_name, ollama_url, map_model_name=map_model_name, verifier_model_name=verifier_model_name)
             if engine["status"] != "connected":
                 st.error(f"🛑 Ollama Connection Failed: {engine['status']}")
                 st.stop()
@@ -803,19 +851,51 @@ with tab1:
                         persist_directory=analysis_db_dir
                     )
                     
-                    batch_size = 100
-                    for i in range(0, len(chunks), batch_size):
+                    total = len(chunks)
+                    batch_size = 25  # Resilient sub-batching to prevent Ollama disconnects
+                    
+                    st.session_state.qa_indexing_status = {
+                        "status": "indexing",
+                        "current": 0,
+                        "total": total,
+                        "percent": 0,
+                        "error_msg": "",
+                        "db_dir": analysis_db_dir
+                    }
+                    print(f"\n[Q&A Indexer] 🚀 Starting ChromaDB Vector Indexing for {total:,} chunks -> {analysis_db_dir}", flush=True)
+
+                    for i in range(0, total, batch_size):
                         b = chunks[i : i + batch_size]
-                        vstore.add_documents(b)
+                        max_retries = 3
+                        for attempt in range(max_retries):
+                            try:
+                                vstore.add_documents(b)
+                                break
+                            except Exception as batch_err:
+                                print(f"[Q&A Indexer] ⚠️ Batch {i//batch_size + 1} attempt {attempt+1} error: {batch_err}. Retrying...", flush=True)
+                                if attempt == max_retries - 1:
+                                    raise batch_err
+                                time.sleep(1.5 * (attempt + 1))
+                        
+                        curr = min(i + batch_size, total)
+                        pct = int((curr / total) * 100)
+                        st.session_state.qa_indexing_status["current"] = curr
+                        st.session_state.qa_indexing_status["percent"] = pct
+                        print(f"[Q&A Indexer] 🔄 Progress: {curr:,}/{total:,} chunks indexed ({pct}%)...", flush=True)
+                        time.sleep(0.05)
                         
                     st.session_state.vectorstore = Chroma(
                         collection_name="analysis_data_collection",
                         embedding_function=embeddings_obj,
                         persist_directory=analysis_db_dir
                     )
-                    print(f"[Q&A Indexer] ✅ Single Unified ChromaDB ('analysis_data') created: {len(chunks)} total chunks indexed -> {analysis_db_dir}")
+                    st.session_state.qa_indexing_status["status"] = "completed"
+                    st.session_state.qa_indexing_status["percent"] = 100
+                    print(f"[Q&A Indexer] ✅ Single Unified ChromaDB ('analysis_data') created: {total:,} total chunks indexed -> {analysis_db_dir}\n", flush=True)
                 except Exception as qa_err:
-                    print(f"[Q&A Indexer] ⚠️ Background indexing error: {qa_err}")
+                    print(f"[Q&A Indexer] ⚠️ Background indexing error: {qa_err}", flush=True)
+                    st.session_state.qa_indexing_status["status"] = "error"
+                    st.session_state.qa_indexing_status["error_msg"] = str(qa_err)
 
             # Phase 2 & 3: Direct In-Memory High-Speed Multi-Agent AI Report Generation
             status_text.markdown("**:orange[🧠 Multi-Agent AI Engine generating Master Report...]**")
@@ -830,6 +910,8 @@ with tab1:
                     sigma_db=sigma_db,
                     in_memory_batches=all_memory_batches,
                     map_llm=engine["map_llm"],
+                    verifier_llm=engine.get("verifier_llm"),
+                    verifier_model_name=verifier_model_name,
                     telemetry_placeholder=tab1_telemetry_box,
                     stage_tracker=stage_tracker,
                     ollama_url=ollama_url,
@@ -841,10 +923,13 @@ with tab1:
                 progress_bar.progress(100)
                 status_text.markdown("**:green[🎉 Forensic Analysis Complete — Master Report Available in Tab 2]**")
                 
-                # Instantly unload Ollama model from GPU VRAM to ensure Ollama stops background activity immediately
+                # Instantly unload Ollama models from GPU VRAM to ensure Ollama stops background activity immediately
                 from core.llm_engine import unload_ollama_vram
                 unload_ollama_vram(ollama_url=ollama_url, model_name=model_name)
                 unload_ollama_vram(ollama_url=ollama_url, model_name=map_model_name)
+                if verifier_model_name:
+                    unload_ollama_vram(ollama_url=ollama_url, model_name=verifier_model_name)
+                time.sleep(1.0)
 
                 # Sequential Non-Compete Background Indexing: Index Q&A database AFTER LLM finishes
                 if all_chunks_for_qa:
@@ -877,6 +962,16 @@ with tab1:
                     print(f"[Auto-Archive] ✅ Timestamped copy auto-saved to {timestamped_report_path}")
                 except Exception as save_err:
                     print(f"[Auto-Archive Warning] Could not auto-save to reports dir: {save_err}")
+
+                # Sync findings and Master Report to SQLite Case Database for Analyst Review & Triage Tab
+                try:
+                    active_cid = st.session_state.get('active_case_id', 'CASE_ACTIVE')
+                    cs_report = CaseService()
+                    cs_report.save_master_report(case_id=active_cid, report_text=report_output, passed_verification=True)
+                    cs_report.sync_findings_from_report(case_id=active_cid, report_text=report_output)
+                    print(f"[CaseService] 🛡️ Synced findings to Case '{active_cid}' for Analyst Triage.")
+                except Exception as cs_err:
+                    print(f"[CaseService Warning] Could not sync findings to DB: {cs_err}")
 
                 st.divider()
                 st.success(f"🎉 **Master Forensic Investigation Report Generated Successfully!**\n\n💾 **Auto-Saved Copy Stored:** `{auto_report_path}`\n\n👉 **Please navigate to Tab 2 ('📝 Master Forensic Report') above to view your full report.**")
@@ -949,223 +1044,410 @@ with tab2:
     else:
         st.info("No report generated yet. Run the analysis in Tab 1 first.")
 
+# --- TAB REVIEW: ANALYST REVIEW, TRIAGE & AUDIT EXPORT ---
+with tab_review:
+    st.subheader("🛡️ Forensic Analyst Review, Triage & Audit Workspace")
+    st.caption("Inspect AI findings side-by-side with immutable raw CSV records, annotate/triage indicators, track report revisions, and generate court-ready audit bundles.")
+
+    import importlib
+    import core.services.case_service
+    importlib.reload(core.services.case_service)
+    from core.services.case_service import CaseService
+
+    cs = CaseService()
+    cases = cs.list_cases()
+    case_ids = [c.case_id for c in cases] if cases else []
+    
+    current_case_id = st.session_state.get('active_case_id')
+    if not current_case_id and case_ids:
+        current_case_id = case_ids[0]
+        st.session_state.active_case_id = current_case_id
+
+    col_case_sel, col_case_info = st.columns([2, 2])
+    with col_case_sel:
+        if case_ids:
+            selected_idx = case_ids.index(current_case_id) if current_case_id in case_ids else 0
+            chosen_case_id = st.selectbox("📂 Active Case Workspace", options=case_ids, index=selected_idx, key="triage_active_case_select")
+            if chosen_case_id != st.session_state.get('active_case_id'):
+                st.session_state.active_case_id = chosen_case_id
+                st.rerun()
+        else:
+            st.info("No cases registered in database yet.")
+
+    with col_case_info:
+        active_case = cs.get_case(st.session_state.get('active_case_id', ''))
+        if active_case:
+            st.markdown(f"**Investigator:** `{active_case.investigator}` | **Created:** `{active_case.created_at_utc}`")
+
+    target_case_id = st.session_state.get('active_case_id')
+    if target_case_id:
+        # Dynamic Metric KPIs
+        metrics = cs.get_finding_metrics(target_case_id)
+        latest_report = cs.get_latest_master_report(target_case_id)
+
+        m1, m2, m3, m4, m5, m6 = st.columns(6)
+        m1.metric("Total Findings", metrics["TOTAL"])
+        m2.metric("Pending Review", metrics["UNREVIEWED"])
+        m3.metric("Approved", metrics["APPROVED"])
+        m4.metric("False Positives", metrics["REJECTED_FP"])
+        m5.metric("Downgraded", metrics["DOWNGRADED"])
+        m6.metric("Need Evidence", metrics["REQUIRES_EVIDENCE"])
+
+        if latest_report and latest_report.is_stale:
+            st.warning(f"⚠️ **Report Out-of-Sync (Stale)**: One or more findings were triaged or modified after Master Report `{latest_report.report_id}` was generated (Last sync: {latest_report.last_sync_timestamp}). Metrics above reflect analyst ground truth.")
+
+        st.markdown("---")
+
+        # Triage Filter & View
+        col_f1, col_f2 = st.columns([2, 2])
+        with col_f1:
+            status_filter = st.selectbox(
+                "Filter Findings by Status",
+                options=["ALL", "UNREVIEWED", "APPROVED", "REJECTED_FP", "DOWNGRADED", "REQUIRES_EVIDENCE"],
+                index=0,
+                key="finding_status_filter"
+            )
+        with col_f2:
+            st.markdown("<br>", unsafe_allow_html=True)
+            filter_val = None if status_filter == "ALL" else status_filter
+
+        findings = cs.get_case_findings(target_case_id, review_status_filter=filter_val)
+        
+        if not findings and target_case_id:
+            # Auto-sync findings from active report or latest saved report
+            rep_text = st.session_state.get('analysis_report', '')
+            if not rep_text:
+                latest_rpt = cs.get_latest_master_report(target_case_id)
+                if latest_rpt and latest_rpt.markdown_body:
+                    rep_text = latest_rpt.markdown_body
+            if not rep_text and os.path.exists("reports"):
+                r_files = sorted([os.path.join("reports", f) for f in os.listdir("reports") if f.endswith(".md")], reverse=True)
+                if r_files:
+                    try:
+                        with open(r_files[0], "r", encoding="utf-8") as rf:
+                            rep_text = rf.read()
+                    except Exception:
+                        pass
+            if rep_text and hasattr(cs, 'sync_findings_from_report'):
+                cs.sync_findings_from_report(target_case_id, rep_text)
+                findings = cs.get_case_findings(target_case_id, review_status_filter=filter_val)
+                metrics = cs.get_finding_metrics(target_case_id)
+        
+        if findings:
+            st.markdown(f"### 📋 Case Findings & Raw Evidence Inspector ({len(findings)} items)")
+            for f in findings:
+                sev_icon = {"CRITICAL": "🔴", "HIGH": "🟠", "MEDIUM": "🟡", "LOW": "🔵", "INFORMATIONAL": "⚪"}.get(f.severity.upper(), "⚪")
+                status_badge = {
+                    "UNREVIEWED": "⏳ UNREVIEWED",
+                    "APPROVED": "✅ APPROVED",
+                    "REJECTED_FP": "🚫 REJECTED (FALSE POSITIVE)",
+                    "DOWNGRADED": "⬇️ DOWNGRADED",
+                    "REQUIRES_EVIDENCE": "❓ REQUIRES EVIDENCE"
+                }.get(f.review_status, f.review_status)
+
+                with st.expander(f"{sev_icon} **[{f.severity}]** {f.title} — *Status:* `{status_badge}`", expanded=(f.review_status == "UNREVIEWED")):
+                    st.markdown(f"**MITRE ATT&CK:** `{f.mitre_attack}` | **Confidence:** `{f.confidence}` | **Finding ID:** `{f.finding_id}`")
+                    st.markdown(f"**Description:** {f.description}")
+                    
+                    if f.reviewed_at_utc:
+                        st.caption(f"Reviewed by **{f.reviewed_by}** at {f.reviewed_at_utc}")
+
+                    st.markdown("##### 🔍 Linked Raw Evidence Records")
+                    if f.evidence_ids:
+                        total_ev_count = len(f.evidence_ids)
+                        
+                        # Evidence Pagination
+                        page_key = f"ev_page_{f.finding_id}"
+                        if page_key not in st.session_state:
+                            st.session_state[page_key] = 0
+
+                        current_page = st.session_state[page_key]
+                        page_size = 5
+                        max_pages = max(1, (total_ev_count + page_size - 1) // page_size)
+
+                        ev_records, _ = cs.get_evidence_records_by_ids(
+                            f.evidence_ids,
+                            limit=page_size,
+                            offset=current_page * page_size
+                        )
+
+                        col_p1, col_p2, col_p3 = st.columns([1, 2, 1])
+                        with col_p1:
+                            if current_page > 0:
+                                if st.button("⬅️ Previous", key=f"prev_{f.finding_id}"):
+                                    st.session_state[page_key] = current_page - 1
+                                    st.rerun()
+                        with col_p2:
+                            st.caption(f"Showing records {current_page * page_size + 1}-{min((current_page + 1) * page_size, total_ev_count)} of {total_ev_count} (Page {current_page + 1}/{max_pages})")
+                        with col_p3:
+                            if (current_page + 1) < max_pages:
+                                if st.button("Next ➡️", key=f"next_{f.finding_id}"):
+                                    st.session_state[page_key] = current_page + 1
+                                    st.rerun()
+
+                        for ev in ev_records:
+                            with st.container():
+                                st.markdown(f"🔹 **`{ev.evidence_id}`** | Host: `{ev.hostname}` | User: `{ev.username}` | Timestamp: `{ev.timestamp_utc}` | Event ID: `{ev.event_id or 'N/A'}`")
+                                with st.expander(f"Raw CSV Row #{ev.original_row_number} & SHA-256 Proof", expanded=False):
+                                    st.code(ev.raw_record_json, language="json")
+                                    st.caption(f"Record Hash: `{ev.record_sha256}` | Source File Hash: `{ev.source_file_sha256}`")
+                    else:
+                        st.info("No discrete evidence IDs linked to this finding.")
+
+                    st.markdown("##### ✍️ Examiner Triage & Governance")
+                    with st.form(key=f"triage_form_{f.finding_id}"):
+                        status_options = ["UNREVIEWED", "APPROVED", "REJECTED_FP", "DOWNGRADED", "REQUIRES_EVIDENCE"]
+                        cur_status_idx = status_options.index(f.review_status) if f.review_status in status_options else 0
+                        
+                        new_status = st.selectbox(
+                            "Triage Decision",
+                            options=status_options,
+                            index=cur_status_idx,
+                            key=f"status_select_{f.finding_id}"
+                        )
+                        new_notes = st.text_area(
+                            "Analyst Notes & Rationale",
+                            value=f.analyst_notes,
+                            placeholder="Enter investigator observations, false positive justification, or required next steps...",
+                            key=f"notes_{f.finding_id}"
+                        )
+                        examiner_name = st.text_input(
+                            "Examiner Signature / Badge ID",
+                            value=f.reviewed_by or (active_case.investigator if active_case else "Lead Forensic Examiner"),
+                            key=f"examiner_{f.finding_id}"
+                        )
+                        submit_triage = st.form_submit_button("💾 Save Finding Triage Decision", use_container_width=True)
+                        if submit_triage:
+                            cs.update_finding_triage(
+                                finding_id=f.finding_id,
+                                review_status=new_status,
+                                analyst_notes=new_notes,
+                                reviewed_by=examiner_name
+                            )
+                            st.success(f"Finding `{f.finding_id}` triage decision saved to SQLite.")
+                            st.rerun()
+        else:
+            st.info("No findings matching the selected filter in this case.")
+
+        st.markdown("---")
+
+        # --- REPORT REVISIONS & VISUAL DIFF VIEWER ---
+        st.markdown("### 📊 Master Report Version History & Visual Diff")
+        report_history = cs.get_report_history(target_case_id)
+        if len(report_history) >= 2:
+            col_v1, col_v2 = st.columns(2)
+            v_options = [f"v{r.version} ({r.created_at_utc}) - {r.report_id}" for r in report_history]
+            with col_v1:
+                base_idx = st.selectbox("Baseline Revision", options=range(len(v_options)), format_func=lambda i: v_options[i], index=1)
+            with col_v2:
+                compare_idx = st.selectbox("Comparison Revision", options=range(len(v_options)), format_func=lambda i: v_options[i], index=0)
+
+            base_text = report_history[base_idx].markdown_body.splitlines()
+            comp_text = report_history[compare_idx].markdown_body.splitlines()
+
+            diff_html = difflib.HtmlDiff().make_file(
+                base_text, comp_text,
+                fromdesc=f"Baseline ({v_options[base_idx]})",
+                todesc=f"Comparison ({v_options[compare_idx]})",
+                context=True,
+                numlines=3
+            )
+            components.html(diff_html, height=450, scrolling=True)
+        elif len(report_history) == 1:
+            st.info(f"Master Report v{report_history[0].version} ({report_history[0].created_at_utc}) is the only version generated so far. Subsequent synthesis or analyst edits will show visual side-by-side diffs here.")
+        else:
+            st.info("No report versions available for diff comparison.")
+
+        st.markdown("---")
+
+        # --- COURT-READY AUDIT BUNDLE EXPORTER ---
+        st.markdown("### 📦 Court-Ready Forensic Audit Bundle Exporter")
+        st.caption("Packages all evidence manifests, row-level immutable ledgers, findings triage logs, verification runs, and final reports into a cryptographically sealed `.zip` archive.")
+
+        col_b1, col_b2 = st.columns([2, 2])
+        with col_b1:
+            if st.button("📦 Generate & Seal Audit Bundle", use_container_width=True, key="btn_build_audit_bundle"):
+                with st.spinner("Compiling manifest, computing internal SHA-256 hashes, and sealing ZIP archive..."):
+                    try:
+                        exporter = AuditExportService()
+                        bundle_meta = exporter.build_audit_bundle(case_id=target_case_id)
+                        st.session_state.latest_audit_bundle = bundle_meta
+                        st.success(f"✅ Audit bundle sealed successfully!")
+                    except Exception as e:
+                        st.error(f"Failed to generate audit bundle: {e}")
+
+        if st.session_state.get('latest_audit_bundle'):
+            bundle = st.session_state.latest_audit_bundle
+            st.markdown(f"**ZIP Archive:** `{bundle['zip_filename']}`")
+            st.markdown(f"**External Checksum (SHA-256):** `{bundle['zip_sha256']}`")
+            st.caption(f"Generated at {bundle['generated_at_utc']} | Total bundled files: {bundle['total_files']}")
+
+            if os.path.exists(bundle['zip_filepath']):
+                with open(bundle['zip_filepath'], "rb") as zf:
+                    st.download_button(
+                        label=f"⬇️ Download Sealed Audit Bundle ({bundle['zip_filename']})",
+                        data=zf.read(),
+                        file_name=bundle['zip_filename'],
+                        mime="application/zip",
+                        use_container_width=True,
+                        key="download_audit_bundle_btn"
+                    )
+
 # --- TAB 3: INTERACTIVE EVIDENCE Q&A (CHATGPT / GEMINI STYLE CONVERSATIONAL BOT) ---
 with tab3:
     col_qtitle, col_qclear = st.columns([3, 1])
     with col_qtitle:
         st.subheader("💬 Interactive Evidence Q&A ChatBot")
     with col_qclear:
-        if st.button("🗑️ Clear Chat History", use_container_width=True):
+        if st.button("🗑️ Clear Chat History", use_container_width=True, key="clear_qa_chat_btn"):
             st.session_state.qa_chat_history = []
             st.rerun()
 
-    st.caption("Conversational AI retrieval across active or historical evidence datasets.")
-    
-    # --- BROWSE & SELECT CHROMADB STORAGE DIRECTORY ---
-    st.markdown("#### 📂 Evidence VectorStore Database Selection")
-    
-    col_browse, col_dir_input = st.columns([1, 3])
-    with col_browse:
-        if st.button("📁 Browse Past Reports", use_container_width=True):
-            chosen_db = select_folder(prompt_text="Select ChromaDB Database Storage Folder")
-            if chosen_db:
-                st.session_state.custom_qa_db_dir = chosen_db
-                st.rerun()
+    st.caption("Conversational AI retrieval grounded in the Master Investigation Report, SQLite Evidence Ledger, and ChromaDB vectorstores.")
+
+    # --- LIVE VECTOR INDEXING STATUS BANNER ---
+    idx_info = st.session_state.get('qa_indexing_status', {})
+    if idx_info.get("status") == "indexing":
+        st.info(f"🔄 **Vector Indexing In Progress:** Embedding `{idx_info.get('current', 0):,}` of `{idx_info.get('total', 0):,}` evidence chunks ({idx_info.get('percent', 0)}%) into ChromaDB for deep Q&A semantic search. You can ask questions immediately—queries are grounded in the Evidence Ledger and Master Report while vector indexing finishes.")
+        st.progress(idx_info.get('percent', 0) / 100.0)
+    elif idx_info.get("status") == "completed":
+        st.success(f"✅ **ChromaDB Vector Indexing Complete:** All `{idx_info.get('total', 0):,}` evidence chunks are indexed and ready for deep semantic Q&A.")
+    elif idx_info.get("status") == "error":
+        st.warning(f"⚠️ **Vector Indexing Interrupted:** `{idx_info.get('current', 0):,}`/`{idx_info.get('total', 0):,}` chunks indexed before disconnect. Note: The Chatbot remains fully operational using the SQLite Evidence Ledger and Master Report.")
+
+    # --- SESSION & CASE SCOPE SELECTOR ---
+    active_case_id = st.session_state.get('active_case_id')
+    target_db_dir = st.session_state.db_dir if st.session_state.db_dir and os.path.exists(st.session_state.db_dir) else ""
 
     past_sessions = list_past_forensic_sessions()
     session_options = {}
-    
-    if st.session_state.db_dir and os.path.exists(st.session_state.db_dir):
-        session_options["Active Current Session"] = st.session_state.db_dir
-    
+    if target_db_dir:
+        session_options["Active Current Session"] = target_db_dir
     for s_name, s_path in past_sessions:
-        label = f"Historical Session: {s_name}"
-        if label not in session_options:
-            session_options[label] = s_path
+        lbl = f"Historical: {s_name}"
+        if lbl not in session_options:
+            session_options[lbl] = s_path
 
-    if st.session_state.custom_qa_db_dir:
-        session_options[f"Custom Browsed Folder: {st.session_state.custom_qa_db_dir}"] = st.session_state.custom_qa_db_dir
-
-    target_db_dir = st.session_state.db_dir if st.session_state.db_dir and os.path.exists(st.session_state.db_dir) else ""
-
-    with col_dir_input:
+    col_s1, col_s2 = st.columns([2, 2])
+    with col_s1:
         if session_options:
-            selected_session_label = st.selectbox(
-                "Select ChromaDB Session Folder:",
+            sel_lbl = st.selectbox(
+                "📂 Evidence Database Session",
                 options=list(session_options.keys()),
-                label_visibility="collapsed"
+                key="qa_session_selector"
             )
-            target_db_dir = session_options[selected_session_label]
+            target_db_dir = session_options[sel_lbl]
         else:
-            custom_input = st.text_input(
-                "Or Paste ChromaDB Path:",
-                value=st.session_state.custom_qa_db_dir,
-                placeholder="/path/to/Analysis_Database/session_...",
-                label_visibility="collapsed"
-            )
-            if custom_input and os.path.exists(custom_input):
-                target_db_dir = custom_input
+            st.info(f"Active Case Scope: `{active_case_id or 'Default Case'}` (Using SQLite Evidence Ledger)")
 
-    st.markdown("---")
+    with col_s2:
+        st.markdown(f"**Target Model:** `{model_name}` | **Embedding:** `{embed_model_name}`")
 
-    # Display auto-saved report expander for the selected database folder if present
-    session_report_file = os.path.join(target_db_dir, "Master_Forensic_Report.md") if target_db_dir else ""
-    if session_report_file and os.path.exists(session_report_file):
+    # Load VectorStore if present in chosen folder
+    active_vstore = None
+    if target_db_dir and os.path.exists(target_db_dir):
         try:
-            with open(session_report_file, "r", encoding="utf-8") as srf:
-                session_report_text = srf.read()
-            with st.expander("📄 View Auto-Saved Master Report for this Session", expanded=False):
-                st.download_button(
-                    "📥 Download Session Report (.md)", 
-                    data=session_report_text, 
-                    file_name=f"Session_Report_{os.path.basename(target_db_dir)}.md",
-                    mime="text/markdown",
-                    key=f"dl_session_rpt_{hash(target_db_dir)}"
-                )
-                st.markdown(session_report_text)
+            from core.llm_engine import refresh_ollama_connection
+            eng = refresh_ollama_connection(model_name, embed_model_name, ollama_url, map_model_name=map_model_name)
+            if eng.get("embeddings"):
+                analysis_db = os.path.join(target_db_dir, "analysis_data")
+                if os.path.exists(analysis_db) and os.path.exists(os.path.join(analysis_db, "chroma.sqlite3")):
+                    active_vstore = Chroma(collection_name="analysis_data_collection", persist_directory=analysis_db, embedding_function=eng["embeddings"])
+                elif os.path.exists(os.path.join(target_db_dir, "chroma.sqlite3")):
+                    active_vstore = Chroma(persist_directory=target_db_dir, embedding_function=eng["embeddings"])
         except Exception:
             pass
 
-    # Chat container: Renders all prior conversational messages chronologically
+    st.markdown("---")
+
+    # --- PERSISTENT QUICK PROMPTS TOOLBAR ---
+    st.markdown("##### ⚡ Quick Forensic Prompts")
+    p_col1, p_col2, p_col3 = st.columns(3)
+    p_col4, p_col5, p_col6 = st.columns(3)
+
+    clicked_prompt = None
+    with p_col1:
+        if st.button("🏢 Compromised Hosts", use_container_width=True, key="quick_p1"):
+            clicked_prompt = "What are the verified compromised hostnames, computer names, and users in this incident?"
+    with p_col2:
+        if st.button("🔑 Failed Logons (4625)", use_container_width=True, key="quick_p2"):
+            clicked_prompt = "Summarize all failed logon bursts (EID 4625), failure codes, and target accounts."
+    with p_col3:
+        if st.button("📂 Accessed Files & Shares", use_container_width=True, key="quick_p3"):
+            clicked_prompt = "What sensitive files, documents, and network UNC shares were accessed via LNK files and JumpLists?"
+    with p_col4:
+        if st.button("⚡ Executions & LOLBins", use_container_width=True, key="quick_p4"):
+            clicked_prompt = "Which executables, scripts, or LOLBin processes were run according to Prefetch/PECmd and Event Logs?"
+    with p_col5:
+        if st.button("👤 Impacted User Accounts", use_container_width=True, key="quick_p5"):
+            clicked_prompt = "Provide a list of user accounts impacted in this attack."
+    with p_col6:
+        if st.button("🛡️ Critical Findings", use_container_width=True, key="quick_p6"):
+            clicked_prompt = "List all confirmed critical and high severity findings with their MITRE ATT&CK techniques."
+
+    st.markdown("---")
+
+    # --- CHAT CONTAINER ---
     chat_container = st.container()
-    
+
     with chat_container:
         if not st.session_state.qa_chat_history:
-            st.markdown("👋 **Ask any question about the investigated hosts, timestamps, logons, PowerShell commands, account creations, or forensic evidence.**")
+            st.info("💡 Type a question in the box below or click any of the quick prompt buttons above to query the evidence ledger.")
+
         for msg in st.session_state.qa_chat_history:
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
                 if msg.get("docs"):
-                    with st.expander("🔍 Retrieved Evidence Chunks & Records"):
+                    with st.expander(f"🔍 Ground Truth Evidence Sources ({len(msg['docs'])} items)"):
                         for d in msg["docs"]:
-                            st.code(d, language="text")
+                            src_name = d.get("source", "Evidence Source") if isinstance(d, dict) else "Evidence Source"
+                            content = d.get("content", str(d)) if isinstance(d, dict) else str(d)
+                            st.markdown(f"**`{src_name}`**")
+                            st.code(content, language="text")
 
-    if user_prompt := st.chat_input("Ask a question about the evidence dataset..."):
-        with st.spinner("🧠 Searching forensic vectorstore & SQLite evidence ledger..."):
-            try:
-                engine = refresh_ollama_connection(model_name, embed_model_name, ollama_url, map_model_name=map_model_name)
-                if not engine.get("llm"):
-                    err_msg = f"🛑 Could not connect to Ollama model `{model_name}` at `{ollama_url}`. Status: {engine.get('status')}. Ensure Ollama is running (`ollama serve`)."
-                    st.session_state.qa_chat_history.append({"role": "user", "content": user_prompt})
-                    st.session_state.qa_chat_history.append({"role": "assistant", "content": err_msg, "docs": []})
-                    st.rerun()
+    # Handle Input from Chat Input Box or Clicked Suggestion Button
+    user_text = st.chat_input("Ask an investigative question about the evidence dataset...", key="qa_chat_input_field")
+    prompt_to_process = clicked_prompt or user_text
 
-                docs = []
-                
-                # 1. ChromaDB Vector Retrieval
-                if target_db_dir and os.path.exists(target_db_dir):
-                    analysis_db_dir = os.path.join(target_db_dir, "analysis_data")
-                    from core.utils import safe_chroma_search
-                    try:
-                        if os.path.exists(analysis_db_dir) and os.path.exists(os.path.join(analysis_db_dir, "chroma.sqlite3")) and engine.get("embeddings"):
-                            vstore = Chroma(
-                                collection_name="analysis_data_collection",
-                                persist_directory=analysis_db_dir,
-                                embedding_function=engine["embeddings"]
-                            )
-                            docs = safe_chroma_search(vstore, user_prompt, search_type="mmr", k=12, fetch_k=40, lambda_mult=0.5)
-                        elif os.path.exists(os.path.join(target_db_dir, "chroma.sqlite3")) and engine.get("embeddings"):
-                            vstore = Chroma(persist_directory=target_db_dir, embedding_function=engine["embeddings"])
-                            docs = safe_chroma_search(vstore, user_prompt, search_type="mmr", k=12, fetch_k=40, lambda_mult=0.5)
-                        else:
-                            for root, dirs, files in os.walk(target_db_dir):
-                                if "chroma.sqlite3" in files and engine.get("embeddings"):
-                                    try:
-                                        sub_v = Chroma(persist_directory=root, embedding_function=engine["embeddings"])
-                                        sub_d = safe_chroma_search(sub_v, user_prompt, search_type="mmr", k=6, fetch_k=20, lambda_mult=0.5)
-                                        docs.extend(sub_d)
-                                    except Exception:
-                                        pass
-                    except Exception as chroma_err:
-                        print(f"[ChatBot Chroma Warning] Vector retrieval skipped: {chroma_err}")
+    if prompt_to_process:
+        # 1. Immediately render user's message
+        with st.chat_message("user"):
+            st.markdown(prompt_to_process)
+        st.session_state.qa_chat_history.append({"role": "user", "content": prompt_to_process})
 
-                # 2. SQLite Relational Evidence Ledger Keyword Retrieval (Deterministic Fallback)
+        # 2. Process with Assistant
+        with st.chat_message("assistant"):
+            with st.spinner(f"🧠 Querying forensic evidence ledger & reasoning via `{model_name}`..."):
                 try:
-                    from core.repositories.sqlite_db import ForensicDB
-                    db_candidates = [
-                        os.path.join(target_db_dir, "AE_Forensic.db") if target_db_dir else None,
-                        "AE_Forensic.db"
-                    ]
-                    for db_cand in db_candidates:
-                        if db_cand and os.path.exists(db_cand):
-                            f_db = ForensicDB(db_path=db_cand)
-                            active_cid = getattr(st.session_state, 'active_case_id', None)
-                            sql_matches = f_db.search_evidence(user_prompt, case_id=active_cid, limit=12)
-                            from langchain_core.documents import Document
-                            for rec in sql_matches:
-                                chunk_text = f"Hostname: {rec.hostname} | User: {rec.username} | EventID: {rec.event_id} | Timestamp (UTC): {rec.timestamp_utc}\nRaw Telemetry: {rec.raw_record_json[:500]}"
-                                docs.append(Document(page_content=chunk_text, metadata={"Source_CSV_File": f"SQLite_Ledger_{rec.evidence_id}"}))
-                            if sql_matches:
-                                break
-                except Exception as sql_err:
-                    print(f"[ChatBot SQLite Search Warning] {sql_err}")
+                    qa_service = ForensicQAService(ollama_url=ollama_url)
+                    answer_text, evidence_sources = qa_service.answer_question(
+                        query=prompt_to_process,
+                        case_id=active_case_id,
+                        session_dir=target_db_dir,
+                        model_name=model_name,
+                        vectorstore=active_vstore,
+                        active_report_text=st.session_state.get('analysis_report', ''),
+                        specialist_outputs=st.session_state.get('specialist_agent_outputs'),
+                        chat_history=st.session_state.qa_chat_history[:-1]
+                    )
+                    st.markdown(answer_text)
+                    if evidence_sources:
+                        with st.expander(f"🔍 Ground Truth Evidence Sources ({len(evidence_sources)} items)"):
+                            for s in evidence_sources[:10]:
+                                st.markdown(f"**`{s['source']}`**")
+                                st.code(s['content'], language="text")
 
-                # 3. Master Forensic Report Ground Truth Context
-                full_report_text = ""
-                if 'analysis_report' in st.session_state and st.session_state.analysis_report and len(st.session_state.analysis_report.strip()) > 100:
-                    full_report_text = st.session_state.analysis_report.strip()
-
-                if not full_report_text and session_report_file and os.path.exists(session_report_file):
-                    try:
-                        with open(session_report_file, "r", encoding="utf-8") as srf:
-                            full_report_text = srf.read().strip()
-                    except Exception:
-                        pass
-
-                if not full_report_text:
-                    reports_dir = os.path.join(os.getcwd(), "reports")
-                    if os.path.exists(reports_dir):
-                        rpt_files = sorted(
-                            [os.path.join(reports_dir, f) for f in os.listdir(reports_dir) if f.startswith("Forensic_Report_") and f.endswith(".md")],
-                            key=os.path.getmtime,
-                            reverse=True
-                        )
-                        if rpt_files:
-                            try:
-                                with open(rpt_files[0], "r", encoding="utf-8") as srf:
-                                    full_report_text = srf.read().strip()
-                            except Exception:
-                                pass
-
-                # Build Context Payload
-                retrieved_context = "\n\n".join([
-                    f"--- [SOURCE: {doc.metadata.get('Source_CSV_File', 'Unknown')}] ---\n{doc.page_content}"
-                    for doc in docs[:15]
-                ]) if docs else "No specific raw chunk matched. Use Master Report."
-
-                qa_prompt = f"""You are an expert Digital Forensics & Incident Response (DFIR) AI Examiner answering questions about an investigation.
-
-=== MASTER INVESTIGATION REPORT ===
-{full_report_text[:8000] if full_report_text else 'No Master Report Generated Yet.'}
-
-=== RETRIEVED EVIDENCE TELEMETRY RECORDS ===
-{retrieved_context}
-
-=== USER QUESTION ===
-{user_prompt}
-
-INSTRUCTIONS:
-1. Provide exact Hostnames, Usernames, Timestamps (UTC), Event IDs, and File Paths where applicable.
-2. Ensure your answer strictly matches the facts in the Master Investigation Report and Evidence Chunks.
-3. Be professional, direct, and concise. Do not invent details not present in the evidence.
-4. If the answer cannot be determined from the evidence, state what evidence is present and what is missing.
-
-FORENSIC RESPONSE:"""
-
-                raw_answer = engine["llm"].invoke(qa_prompt)
-                answer = raw_answer.content if hasattr(raw_answer, 'content') else str(raw_answer)
-
-                if not answer or not answer.strip():
-                    answer = "I queried the forensic dataset but the model returned an empty response. Please verify your query terms or check the Master Report in Tab 2."
-
-                doc_contents = [f"[SOURCE: {d.metadata.get('Source_CSV_File', 'Unknown')}]\n{d.page_content}" for d in docs[:10]]
-
-                st.session_state.qa_chat_history.append({"role": "user", "content": user_prompt})
-                st.session_state.qa_chat_history.append({"role": "assistant", "content": answer, "docs": doc_contents})
-
-            except Exception as qa_err:
-                err_msg = f"🛑 Q&A query failed: {qa_err}"
-                st.session_state.qa_chat_history.append({"role": "user", "content": user_prompt})
-                st.session_state.qa_chat_history.append({"role": "assistant", "content": err_msg, "docs": []})
-
-        st.rerun()
+                    st.session_state.qa_chat_history.append({
+                        "role": "assistant",
+                        "content": answer_text,
+                        "docs": evidence_sources
+                    })
+                except Exception as e:
+                    err_text = f"🛑 Chatbot execution error: {e}"
+                    st.error(err_text)
+                    st.session_state.qa_chat_history.append({
+                        "role": "assistant",
+                        "content": err_text,
+                        "docs": []
+                    })
+        st.markdown("---")

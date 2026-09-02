@@ -22,19 +22,27 @@ Your task is to analyze all pre-filtered, chronologically sorted EVTX security e
 PRE-FILTERED & CHRONOLOGICALLY SORTED EVTX EVIDENCE BATCH:
 {context}
 
+CRITICAL FORENSIC REQUIREMENT FOR LOGONS & SECURITY EVENTS:
+- For Event ID 4624 (Successful Logon) & 4625 (Failed Logon, Channel: Security): You MUST extract the target username strictly from the `PayloadData1` column (which contains `Target: DOMAIN\Username` or `Target: \Username` or `TargetUserName: <user>`). The `UserName` column only contains the caller/subject machine account (often `-\-` or `WIN-XXX$`). NEVER output machine accounts or `-\-` as the target user!
+- For Event ID 4720 (User Account Created) & 4732 (Member Added to Local Group): The `UserName` column contains the TARGET username that was created or added. The `PayloadData1` (or `PayLoad1`) column contains the CREATOR / ACTOR username who performed the action. Output both: e.g., "Target: Admin (Created By: Administrator)".
+
 CRITICAL OUTPUT REQUIREMENTS:
 1. At the top of your output, explicitly list:
    - **INCIDENT TIMEFRAME WINDOW:** `YYYY-MM-DD HH:MM:SS` to `YYYY-MM-DD HH:MM:SS`
-   - **COMPROMISED HOSTNAMES & USERS:** Target hostnames and suspect usernames identified.
+   - **COMPROMISED HOSTNAMES & USERS:** Target hostnames and suspect usernames identified (extracted from `PayloadData1` for Security events).
    - **INITIAL COMPROMISE SEQUENCE:** Brief step-by-step summary of suspicious activity.
-2. For EVERY event in the detailed output, include:
-   - Exact Timestamp (`YYYY-MM-DD HH:MM:SS`)
-   - Computer / Hostname
-   - Event ID & Description
-   - Target User / Subject User
-   - Source IP / Process Path (if available)
-   - Matched Threat Rule / Playbook Heuristic
-3. If no anomalous events exist in the batch, output strictly: "No anomalous domain activity recorded."
+2. For EVERY event in the detailed output, output EXACTLY this block format:
+
+#### Event <N>:
+**Timestamp:** YYYY-MM-DD HH:MM:SS
+**Computer/Hostname:** <Hostname>
+**Event ID & Description:** <EventID> - <Description>
+**Target User / Subject User:** <TargetUserName from PayloadData1>
+**Source IP / Process Path:** <Source IP or N/A>
+**Matched Threat Rule/Playbook Heuristic:** <Matched Rule Tag>
+
+3. Do NOT omit events or compress them into vague summary bullets. Detail every significant authentication, account creation, privilege assignment, and service installation event.
+4. If no anomalous events exist in the batch, output strictly: "No anomalous domain activity recorded."
 """)
 
 
@@ -107,13 +115,15 @@ def parse_evtx_line_python(line: str) -> Optional[Dict[str, Any]]:
         if len(val_c) > 1 and not val_c.isdigit() and not any(val_c.lower().endswith(ext) for ext in ['.csv', '.txt', '.exe']):
             computer = val_c
 
-    # 4. Extract Target Username
-    user = "N/A"
-    user_match = re.search(r'(?:TargetUserName|SubjectUserName|UserName|Target|User)[:=]\s*["\']?([^\s,"\|\'\:\r\n;]+)', line_str, re.IGNORECASE)
-    if user_match:
-        val_u = user_match.group(1).strip(' "\'\r\n')
-        if len(val_u) > 1 and '$' not in val_u and val_u.lower() not in ['system', 'local service', 'network service', 'n/a', 'target', 'user']:
-            user = val_u
+    # 4. Extract Target and Creator Usernames via authoritative rules
+    from core.utils import extract_evtx_account_roles, extract_best_username
+    roles = extract_evtx_account_roles(line_str, event_id=event_id)
+    user = roles.get("primary_user", "SYSTEM")
+    creator_user = roles.get("creator_user", "N/A")
+    if user == "N/A" or user.endswith('$'):
+        user = extract_best_username(line_str)
+        if user == "N/A" or user.endswith('$'):
+            user = "SYSTEM" if ("system" in line_str.lower() or "nt authority" in line_str.lower()) else "N/A"
 
     # 5. Extract Source IP Address
     ip_addr = "N/A"
@@ -133,6 +143,7 @@ def parse_evtx_line_python(line: str) -> Optional[Dict[str, Any]]:
         "timestamp_str": dt_obj.strftime("%Y-%m-%d %H:%M:%S") if dt_obj else "1970-01-01 00:00:00",
         "computer": computer,
         "user": user,
+        "creator_user": creator_user,
         "ip_addr": ip_addr,
         "failure_code": failure_code,
         "raw_line": line_str
@@ -219,11 +230,15 @@ def pre_filter_evtx_events(batch_text: str, case_context: str = "", playbook_tex
         parsed_events = (high_priority + general_events)[:80]
         parsed_events.sort(key=lambda x: x["dt_obj"] if x["dt_obj"] else datetime.min)
 
-    formatted_blocks = [
-        f"[{ev['timestamp_str']}] Host: {ev['computer']} | User: {ev['user']} | IP: {ev['ip_addr']} | "
-        f"Rule: {ev['matched_rule']} | Event: {ev['raw_line'][:250]}"
-        for ev in parsed_events
-    ]
+    formatted_blocks = []
+    for ev in parsed_events:
+        u_info = ev['user']
+        if ev.get('creator_user') and ev['creator_user'] != 'N/A' and ev.get('event_id') in [4720, 4732, 4728]:
+            u_info = f"{ev['user']} (Created/Added by: {ev['creator_user']})"
+        formatted_blocks.append(
+            f"[{ev['timestamp_str']}] Host: {ev['computer']} | User: {u_info} | IP: {ev['ip_addr']} | "
+            f"Rule: {ev['matched_rule']} | Event: {ev['raw_line'][:250]}"
+        )
 
     return "\n".join(formatted_blocks)
 

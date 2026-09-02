@@ -1,4 +1,6 @@
 import os
+import re
+import json
 import platform
 import subprocess
 import shutil
@@ -354,6 +356,206 @@ def extract_programmatic_hostnames(in_memory_batches):
             fqdn_map[short_name] = h_upper
 
     return sorted(list(fqdn_map.values()))
+
+def extract_evtx_account_roles(line_str: str, event_id: Optional[int] = None) -> Dict[str, str]:
+    """
+    Extracts Target User and Creator/Actor User for Windows Event Logs based on strict rules:
+    - EID 4624 / 4625 (Logons): Channel Security -> Target user extracted strictly from PayloadData1.
+    - EID 4720 / 4732 / 4728 / 4756: UserName contains the Created/Member user; PayloadData1 contains the Creator/Actor user.
+    """
+    if not line_str:
+        return {"target_user": "N/A", "creator_user": "N/A", "primary_user": "N/A"}
+
+    ignored_terms = {
+        "user01", "user02", "user_01", "user_02", "user-01", "user-02", "usera", "userb", "user",
+        "system", "network service", "local service", "anonymous logon", "unknown", "none", "null", "n/a",
+        "desktop", "downloads", "documents", "administrator1", "true", "false", "-", "nan", "undefined",
+        "targetusername", "subjectusername", "username", "account", "target", "payload", "member",
+        "hostname", "computername", "computer", "targetidabsolutepath", "localpath", "networkpath", "targetpath"
+    }
+    FILE_EXTS = ('.exe', '.dll', '.csv', '.txt', '.sys', '.jpg', '.zip', '.pdf', '.xlsx', '.docx', '.pptx', '.json', '.db', '.evtx', '.lnk', '.pf')
+
+    def _clean_cand(cand: str) -> str:
+        if not cand:
+            return ""
+        cand_clean = cand.strip(' "\'\r\n;:\\,')
+        if '\\' in cand_clean:
+            cand_clean = cand_clean.split('\\')[-1]
+        if '/' in cand_clean:
+            cand_clean = cand_clean.split('/')[-1]
+        cand_lower = cand_clean.lower()
+        if (
+            len(cand_clean) > 1 
+            and cand_lower not in ignored_terms 
+            and '$' not in cand_clean 
+            and not cand_clean.isdigit() 
+            and not cand_lower.startswith('0x')
+            and not cand_lower.startswith('%%')
+            and 'dwm-' not in cand_lower
+            and 'umfd-' not in cand_lower
+            and not any(cand_lower.endswith(ext) for ext in FILE_EXTS)
+            and re.search(r'[a-zA-Z]', cand_clean)
+        ):
+            return cand_clean
+        return ""
+
+    # Detect Event ID if not provided
+    if event_id is None:
+        eid_match = re.search(r'(?:EventID|Event ID|EID|EventCode)[:=]?\s*["\']?(\d+)\b', line_str, re.IGNORECASE)
+        if eid_match:
+            event_id = int(eid_match.group(1))
+
+    target_user = "N/A"
+    creator_user = "N/A"
+
+    payload_m = re.search(r'\bPayLoadData1[:=]\s*([^\|]+)', line_str, re.IGNORECASE)
+    username_m = re.search(r'\bUserName[:=]\s*([^\|]+)', line_str, re.IGNORECASE)
+    raw_payload = payload_m.group(1).strip() if payload_m else ""
+    raw_username = username_m.group(1).strip() if username_m else ""
+
+    # Rule 2: EID 4720 (Account Created) & 4732 / 4728 (Group Added)
+    if event_id in [4720, 4732, 4728, 4756] or any(k in line_str.lower() for k in ["account was created", "member was added"]):
+        t_cand = _clean_cand(raw_username)
+        if t_cand:
+            target_user = t_cand
+        
+        # Creator / Actor is in PayloadData1
+        c_match = re.search(r'\b(?:SubjectUserName|SubjectUser|SubjectAccount|Subject|Actor|MemberName|Target)\b[:=]?\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)', raw_payload, re.IGNORECASE)
+        if c_match:
+            c_cand = _clean_cand(c_match.group(1))
+            if c_cand:
+                creator_user = c_cand
+        if creator_user == "N/A":
+            c_cand = _clean_cand(raw_payload)
+            if c_cand:
+                creator_user = c_cand
+
+        primary = target_user if target_user != "N/A" else "Admin"
+        return {"target_user": target_user, "creator_user": creator_user, "primary_user": primary}
+
+    # Rule 1: EID 4624 & 4625 (Logon & Failed Logon)
+    elif event_id in [4624, 4625] or "security" in line_str.lower():
+        t_match = re.search(r'\b(?:TargetUserName|Target_UserName|TargetUser|TargetAccount|AccountName|Target|MemberName)\b[:=]?\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)', raw_payload, re.IGNORECASE)
+        if t_match:
+            t_cand = _clean_cand(t_match.group(1))
+            if t_cand:
+                target_user = t_cand
+        if target_user == "N/A":
+            t_cand = _clean_cand(raw_payload)
+            if t_cand:
+                target_user = t_cand
+
+        return {"target_user": target_user, "creator_user": "N/A", "primary_user": target_user if target_user != "N/A" else "SYSTEM"}
+
+    # Default fallback for other EIDs
+    t_cand = _clean_cand(raw_payload) or _clean_cand(raw_username)
+    primary = t_cand if t_cand else "SYSTEM"
+    return {"target_user": primary, "creator_user": "N/A", "primary_user": primary}
+
+
+def extract_best_username(line_str: str) -> str:
+    """
+    Authoritative, robust username extractor for Windows EVTX / Forensic logs.
+    Strictly adheres to ground rules:
+    - EID 4624 / 4625 (Security Logons): Target user extracted from PayloadData1.
+    - EID 4720 / 4732 (Account & Group Modification): Target user extracted from UserName, Creator from PayloadData1.
+    """
+    if not line_str:
+        return "N/A"
+
+    # Route through specialized EVTX account roles extractor if EVTX fields are present
+    if any(k in line_str for k in ["PayloadData", "EventId", "EventID", "4625", "4624", "4720", "4732", "Security"]):
+        roles = extract_evtx_account_roles(line_str)
+        if roles.get("primary_user") and roles["primary_user"] != "N/A":
+            return roles["primary_user"]
+
+    ignored_terms = {
+        "user01", "user02", "user_01", "user_02", "user-01", "user-02", "usera", "userb", "user",
+        "system", "network service", "local service", "anonymous logon", "unknown", "none", "null", "n/a",
+        "desktop", "downloads", "documents", "administrator1", "true", "false", "-", "nan", "undefined",
+        "targetusername", "subjectusername", "username", "account", "target", "payload", "member",
+        "hostname", "computername", "computer", "targetidabsolutepath", "localpath", "networkpath", "targetpath"
+    }
+
+    FILE_EXTS = ('.exe', '.dll', '.csv', '.txt', '.sys', '.jpg', '.zip', '.pdf', '.xlsx', '.docx', '.pptx', '.json', '.db', '.evtx', '.lnk', '.pf')
+
+    # 1. ABSOLUTE TOP PRIORITY: EvtxECmd PayloadData1 for Channel: Security / Logons (EID 4624/4625/4672/4720/4732/4728)
+    # Handles "PayloadData1: Target: C137\Administrator", "PayloadData1: Target: \Administrator", "PayloadData1: TargetUserName: mortysmith"
+    target_patterns = [
+        r'\bPayloadData\d*[:=]\s*.*?\b(?:Target|TargetUserName|TargetUser|AccountName|MemberName)\b[:=]?\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)',
+        r'\b(?:TargetUserName|Target_UserName|TargetUser|Target_User|TargetAccount|Target_Account|MemberName|Member_Name|NewTargetUserName)\b[:=]\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)',
+        r'\bPayloadData\d*[:=]\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)',
+        r'\b(?:TargetAccount|TargetLogonId)\b[:=]\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)'
+    ]
+    for pat in target_patterns:
+        for m in re.finditer(pat, line_str, re.IGNORECASE):
+            cand = m.group(1).strip(' "\'\r\n;:\\,')
+            cand_lower = cand.lower()
+            if (
+                len(cand) > 1 
+                and cand_lower not in ignored_terms 
+                and '$' not in cand 
+                and not cand.isdigit() 
+                and not cand_lower.startswith('0x')
+                and not cand_lower.startswith('%%')
+                and 'dwm-' not in cand_lower
+                and 'umfd-' not in cand_lower
+                and not any(cand_lower.endswith(ext) for ext in FILE_EXTS)
+                and re.search(r'[a-zA-Z]', cand)
+            ):
+                return cand
+
+    # 2. Medium-Priority General/Subject User Fields
+    general_patterns = [
+        r'\b(?:UserName|SubjectUserName|AccountName|SubjectUser)\b[:=]\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)',
+        r'\b(?:PayloadData\d*|Payload\s*\d*)\b[:=]\s*.*?\b(?:UserName|AccountName)\b[:=]\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)'
+    ]
+    for pat in general_patterns:
+        for m in re.finditer(pat, line_str, re.IGNORECASE):
+            cand = m.group(1).strip(' "\'\r\n;:\\,')
+            cand_lower = cand.lower()
+            if (
+                len(cand) > 1 
+                and cand_lower not in ignored_terms 
+                and '$' not in cand 
+                and not cand.isdigit() 
+                and not cand_lower.startswith('0x')
+                and not cand_lower.startswith('%%')
+                and 'dwm-' not in cand_lower
+                and 'umfd-' not in cand_lower
+                and not any(cand_lower.endswith(ext) for ext in FILE_EXTS)
+                and re.search(r'[a-zA-Z]', cand)
+            ):
+                return cand
+
+    # 3. User Profile Directory Paths: C:\Users\<Username>\...
+    path_match = re.search(r'[/\\]Users[/\\]([a-zA-Z0-9._-]+)', line_str, re.IGNORECASE)
+    if path_match:
+        cand = path_match.group(1).strip(' "\'\r\n;:\\,')
+        cand_lower = cand.lower()
+        if cand_lower not in ['public', 'default', 'all users', 'defaultuser0'] and cand_lower not in ignored_terms:
+            if '$' not in cand and not cand.isdigit() and not any(cand_lower.endswith(ext) for ext in FILE_EXTS) and re.search(r'[a-zA-Z]', cand):
+                return cand
+
+    # 4. Domain\User notation (e.g. C137\mortysmith)
+    domain_user_matches = re.finditer(r'\b(?:[a-zA-Z0-9_-]+[\\/])([a-zA-Z0-9._-]+)\b', line_str)
+    for m in domain_user_matches:
+        cand = m.group(1).strip(' "\'\r\n;:\\,')
+        cand_lower = cand.lower()
+        if (
+            len(cand) > 1 
+            and cand_lower not in ignored_terms 
+            and '$' not in cand 
+            and not cand.isdigit() 
+            and not any(cand_lower.endswith(ext) for ext in FILE_EXTS)
+            and not any(cand_lower.endswith(ext) for ext in ['.local', '.corp'])
+            and re.search(r'[a-zA-Z]', cand)
+        ):
+            return cand
+
+    return "N/A"
+
+
 
 def extract_programmatic_usernames(flat_batches) -> list:
     """Programmatically extracts unique actual human usernames strictly from EVTX Event Logs (PayloadData1 / Target:).

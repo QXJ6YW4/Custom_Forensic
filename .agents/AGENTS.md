@@ -28,8 +28,10 @@
 The following ground rules defined by the investigator MUST be strictly enforced across all AI agents, sub-agents, pre-filters, and report synthesis prompts:
 
 1. **`EvtxECmd` / `EvtxECmd_Output.csv` / `.evtx`**  
-   -> **Windows Event Logs ONLY** (Logons EID 4624/4625, Service Installs EID 7045, Process Creations EID 4688, Log Cleared EID 1102, Privilege Escalation EID 4672).  
-   *STRICT RULE: CITE ONLY EvtxECmd for Logons & Authentication (Section 5.1). NEVER cite LECmd, MFTECmd, RECmd, or PECmd for Logons & Authentication.*
+   -> **Windows Event Logs ONLY** (Logons EID 4624/4625, Service Installs EID 7045, Process Creations EID 4688, Log Cleared EID 1102, Privilege Escalation EID 4672, Account Modifications EID 4720/4732).  
+   *STRICT RULE: CITE ONLY EvtxECmd for Logons & Authentication (Section 5.1). NEVER cite LECmd, MFTECmd, RECmd, or PECmd for Logons & Authentication.*  
+   *STRICT LOGON USERNAME RULE: For Channel `Security` and Authentication Events (EID 4624 / 4625 / 4672), ALWAYS extract the Target Username from the `PayloadData1` column (e.g. `Target: DOMAIN\Username` or `Target: \Username`). NEVER use the `UserName` column (which contains `-\-` or the calling machine account `WIN-XXX$`).*  
+   *STRICT ACCOUNT MODIFICATION RULE: For EID 4720 (User Account Created) and EID 4732 (Member Added to Local Group), the `UserName` column contains the TARGET username created or added, while the `PayloadData1` column contains the CREATOR / ACTOR username who performed the action.*
 
 2. **`MFTECmd_$MFT` / `MFTECmd` / `$MFT`**  
    -> **MFT File System Records ONLY** ($MFT record allocations, MACB timestamps, directory file creations/deletions).

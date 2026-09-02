@@ -89,6 +89,10 @@ class Finding:
     mitre_attack: str = "N/A"
     evidence_ids: List[str] = field(default_factory=list)
     confidence: str = "HIGH"
+    review_status: str = "UNREVIEWED"    # UNREVIEWED, APPROVED, REJECTED_FP, DOWNGRADED, REQUIRES_EVIDENCE
+    analyst_notes: str = ""
+    reviewed_by: str = ""
+    reviewed_at_utc: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -96,13 +100,18 @@ class Finding:
 
 @dataclass
 class MasterReport:
-    """Represents a generated Master Forensic Report."""
+    """Represents a generated Master Forensic Report with versioning & stale state tracking."""
     report_id: str
     case_id: str
     markdown_body: str
     report_sha256: str
     verification_status: str = "PENDING"
     created_at_utc: str = ""
+    version: int = 1
+    parent_report_id: Optional[str] = None
+    analyst_edited: bool = False
+    is_stale: bool = False
+    last_sync_timestamp: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -128,3 +137,4 @@ class VerificationRun:
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
+

@@ -25,15 +25,18 @@ PRE-FILTERED & CHRONOLOGICALLY SORTED LNK & JUMPLIST EVIDENCE (IN-SCOPE TIMEFRAM
 CRITICAL FORENSIC REQUIREMENTS:
 1. COMPLETE FILE ACCESS RECONSTRUCTION: Document ALL files, folders, UNC network shares, and documents accessed during the timeframe window. Do NOT omit files just because they seem benign (e.g. photos, text notes, internal documents).
 2. THREAT CORROBORATION: Corroborate any access matching Sigma rules, YARA signatures, or Playbook indicators (e.g. staging directories, archives like .zip/.7z, scripts, sensitive network shares).
-3. FOR EVERY ACCESS EVENT, INCLUDE:
-   - Exact Timestamp (`YYYY-MM-DD HH:MM:SS` UTC)
-   - Computer / Hostname
-   - User Account (extracted from path or metadata) 
-   - TargetIDAbsolutePath
-   - Exact Target File Path / Local Path / UNC Network Share
-   - Matched Rule / Heuristic or "Baseline File Access"
-   - Source CSV File (e.g. `20260731165915_AutomaticDestinations.csv`, `20260731165916_LECmd_Output.csv`)
-4. If no shortcut/file activity exists in the evidence, output strictly: "No anomalous domain activity recorded."
+3. FOR EVERY ACCESS EVENT, OUTPUT EXACTLY THIS BLOCK FORMAT:
+
+#### YYYY-MM-DD HH:MM:SS
+**Computer:** <Hostname>
+**User:** <Username or SYSTEM>
+**TargetIDAbsolutePath:** <Full Target File/Folder Path>
+**Exact Target File Path / Local Path / UNC Network Share:** <Target Path or UNC Share>
+**Matched Rule:** <Matched Rule Tag or 📄 [User File Access / Interaction Trail]>
+**Source CSV File:** <Source CSV filename>
+
+4. Output EVERY individual access event sequentially. Do NOT collapse into empty host summary paragraphs or omit files!
+5. If no shortcut/file activity exists in the evidence, output strictly: "No anomalous domain activity recorded."
 """)
 
 
