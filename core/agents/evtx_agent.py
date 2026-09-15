@@ -23,13 +23,16 @@ PRE-FILTERED & CHRONOLOGICALLY SORTED EVTX EVIDENCE BATCH:
 {context}
 
 CRITICAL FORENSIC REQUIREMENT FOR LOGONS & SECURITY EVENTS:
-- For Event ID 4624 (Successful Logon) & 4625 (Failed Logon, Channel: Security): You MUST extract the target username strictly from the `PayloadData1` column (which contains `Target: DOMAIN\Username` or `Target: \Username` or `TargetUserName: <user>`). The `UserName` column only contains the caller/subject machine account (often `-\-` or `WIN-XXX$`). NEVER output machine accounts or `-\-` as the target user!
+- For Event ID 4624 (Successful Logon) & 4625 (Failed Logon, Channel: Security) ONLY: You MUST extract the target username strictly from the `PayloadData1` column (which contains `Target: DOMAIN\Username` or `Target: \Username` or `TargetUserName: <user>`). The `UserName` column only contains the caller/subject machine account (often `-\-` or `WIN-XXX$`). NEVER output machine accounts or `-\-` as the target user!
 - For Event ID 4720 (User Account Created) & 4732 (Member Added to Local Group): The `UserName` column contains the TARGET username that was created or added. The `PayloadData1` (or `PayLoad1`) column contains the CREATOR / ACTOR username who performed the action. Output both: e.g., "Target: Admin (Created By: Administrator)".
+- For ALL OTHER Event IDs like Security Group Creation & Enumeration (EID 4731 / 4799), Logon Group Token & SID Assignment (EID 4627), Administrative Privileges (EID 4672), Service Installation (EID 7045), or Process Creation (EID 4688): You MUST look at the `UserName` / `User Name` column! NEVER extract users from `PayloadData1` for these events because `PayloadData1` contains security group names (e.g. Builtin\Remote Desktop Users, DnsAdmins), SIDs (e.g. S-1-5-18), or logon tokens (INTERACTIVE), which are NOT human user accounts!
+- For Event ID 4672 (Special Privileges Assigned / Administrative Logon): When UserName contains a computer machine account (e.g. ending in '$' like 'CITADEL-DC01$' or 'WIN-E0PO207ERMD$') or LocalSystem (S-1-5-18), this is automated operating system background activity: classify the user strictly as 'SYSTEM'. NEVER strip machine accounts into phantom usernames (e.g. NEVER convert 'CITADEL-DC01$' into 'CITADEL' or 'WIN-XXX$' into 'WIN-'). Human administrative logons (e.g. 'Administrator') retain their actual username.
+- STRICT PROHIBITION ON USERNAME FRAGMENTS & DOMAIN NAMES: NEVER treat domain names or hostnames (`CITADEL`, `C137`, `WORKGROUP`), truncated fragments (`Admi`, `WIN-`, `DESKTOP-S`), or SIDs as user accounts.
 
 CRITICAL OUTPUT REQUIREMENTS:
 1. At the top of your output, explicitly list:
    - **INCIDENT TIMEFRAME WINDOW:** `YYYY-MM-DD HH:MM:SS` to `YYYY-MM-DD HH:MM:SS`
-   - **COMPROMISED HOSTNAMES & USERS:** Target hostnames and suspect usernames identified (extracted from `PayloadData1` for Security events).
+   - **COMPROMISED HOSTNAMES & USERS:** Target hostnames and suspect usernames identified (extracted from `PayloadData1` for 4624/4625, and `UserName` for other events).
    - **INITIAL COMPROMISE SEQUENCE:** Brief step-by-step summary of suspicious activity.
 2. For EVERY event in the detailed output, output EXACTLY this block format:
 
@@ -37,7 +40,7 @@ CRITICAL OUTPUT REQUIREMENTS:
 **Timestamp:** YYYY-MM-DD HH:MM:SS
 **Computer/Hostname:** <Hostname>
 **Event ID & Description:** <EventID> - <Description>
-**Target User / Subject User:** <TargetUserName from PayloadData1>
+**Target User / Subject User:** <TargetUserName from PayloadData1 for 4624/4625; UserName for other Event IDs>
 **Source IP / Process Path:** <Source IP or N/A>
 **Matched Threat Rule/Playbook Heuristic:** <Matched Rule Tag>
 
@@ -84,8 +87,8 @@ def parse_evtx_line_python(line: str) -> Optional[Dict[str, Any]]:
     if not line_str or len(line_str) < 5:
         return None
 
-    # 1. Extract Event ID
-    eid_match = re.search(r'(?:EventID|Event ID|EID|EventCode)[:=]?\s*["\']?(\d+)\b', line_str, re.IGNORECASE)
+    # 1. Extract Event ID (supports JSON quoted keys like "EventId": 4672 or EvtxECmd CSV)
+    eid_match = re.search(r'["\']?(?:EventID|Event ID|EID|EventCode)["\']?[:=]?\s*["\']?(\d+)\b', line_str, re.IGNORECASE)
     event_id = int(eid_match.group(1)) if eid_match else None
 
     if event_id is None:
@@ -107,40 +110,44 @@ def parse_evtx_line_python(line: str) -> Optional[Dict[str, Any]]:
         except ValueError:
             dt_obj = None
 
-    # 3. Extract Computer Hostname
+    # Strict Forensic Timestamp Enforcement: Reject lines without authentic incident timestamps or epoch dates
+    if dt_obj is None or dt_obj.year <= 1970 or dt_obj.year > 2050:
+        return None
+
+    # 3. Extract Computer Hostname (supports JSON quoted keys)
     computer = "Unknown_Host"
-    comp_match = re.search(r'(?:Computer|Host|Machine|ComputerName)[:=]\s*([^\s,;"]+)', line_str, re.IGNORECASE)
+    comp_match = re.search(r'["\']?(?:Computer|Host|Machine|ComputerName)["\']?[:=]\s*["\']?([^\s,;"]+)', line_str, re.IGNORECASE)
     if comp_match:
         val_c = comp_match.group(1).strip(' "\'\r\n')
         if len(val_c) > 1 and not val_c.isdigit() and not any(val_c.lower().endswith(ext) for ext in ['.csv', '.txt', '.exe']):
             computer = val_c
 
     # 4. Extract Target and Creator Usernames via authoritative rules
-    from core.utils import extract_evtx_account_roles, extract_best_username
+    from core.utils import extract_evtx_account_roles, extract_best_username, clean_username_candidate
     roles = extract_evtx_account_roles(line_str, event_id=event_id)
     user = roles.get("primary_user", "SYSTEM")
     creator_user = roles.get("creator_user", "N/A")
-    if user == "N/A" or user.endswith('$'):
+    if user == "N/A" or user.endswith('$') or not clean_username_candidate(user):
         user = extract_best_username(line_str)
-        if user == "N/A" or user.endswith('$'):
-            user = "SYSTEM" if ("system" in line_str.lower() or "nt authority" in line_str.lower()) else "N/A"
+        if user == "N/A" or user.endswith('$') or not clean_username_candidate(user):
+            user = "SYSTEM" if ("system" in line_str.lower() or "nt authority" in line_str.lower() or event_id == 4672) else "N/A"
 
     # 5. Extract Source IP Address
     ip_addr = "N/A"
-    ip_match = re.search(r'(?:IpAddress|SourceIp|RemoteHost|Ip)[:=]\s*([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})', line_str, re.IGNORECASE)
+    ip_match = re.search(r'["\']?(?:IpAddress|SourceIp|RemoteHost|Ip)["\']?[:=]\s*["\']?([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})', line_str, re.IGNORECASE)
     if ip_match:
         ip_addr = ip_match.group(1).strip()
 
     # 6. Extract Failure Code for EID 4625
     failure_code = None
-    fc_match = re.search(r'(C0000064|C000006A|C0000234)', line_str, re.IGNORECASE)
+    fc_match = re.search(r'["\']?(?:Failure_Code|FailureCode|Status|SubStatus)?["\']?[:=]?\s*["\']?(C0000064|C000006A|C0000234)', line_str, re.IGNORECASE)
     if fc_match:
         failure_code = fc_match.group(1).upper()
 
     return {
         "event_id": event_id,
         "dt_obj": dt_obj,
-        "timestamp_str": dt_obj.strftime("%Y-%m-%d %H:%M:%S") if dt_obj else "1970-01-01 00:00:00",
+        "timestamp_str": dt_obj.strftime("%Y-%m-%d %H:%M:%S"),
         "computer": computer,
         "user": user,
         "creator_user": creator_user,
@@ -221,14 +228,34 @@ def pre_filter_evtx_events(batch_text: str, case_context: str = "", playbook_tex
     if not parsed_events:
         return "No anomalous domain activity recorded."
 
-    parsed_events.sort(key=lambda x: x["dt_obj"] if x["dt_obj"] else datetime.min)
+    parsed_events.sort(key=lambda x: x["dt_obj"])
 
-    # Prioritize high-risk events if count is large
-    if len(parsed_events) > 80:
-        high_priority = [e for e in parsed_events if e.get("event_id") in [1102, 104, 4625, 4672, 4720, 4724, 4732, 4728, 7045, 4688, 4104, 5861] or "Threat" in str(e.get("matched_rule")) or "Failed" in str(e.get("matched_rule"))]
+    # Prioritize high-risk events with fair multi-day temporal distribution
+    if len(parsed_events) > 120:
+        from core.rule_indexer import extract_playbook_indicators
+        pb_eids = set((extract_playbook_indicators() or {}).get("event_ids", set()))
+        high_priority = [
+            e for e in parsed_events 
+            if str(e.get("event_id")) in pb_eids 
+            or "Threat" in str(e.get("matched_rule")) 
+            or "Failed" in str(e.get("matched_rule"))
+        ]
         general_events = [e for e in parsed_events if e not in high_priority]
-        parsed_events = (high_priority + general_events)[:80]
-        parsed_events.sort(key=lambda x: x["dt_obj"] if x["dt_obj"] else datetime.min)
+        
+        from collections import defaultdict
+        events_by_date = defaultdict(list)
+        for e in high_priority + general_events:
+            dt_key = e["timestamp_str"][:10]
+            events_by_date[dt_key].append(e)
+            
+        selected_events = []
+        num_dates = len(events_by_date)
+        per_date_quota = max(20, 120 // max(1, num_dates))
+        for dt_key in sorted(events_by_date.keys()):
+            selected_events.extend(events_by_date[dt_key][:per_date_quota])
+            
+        parsed_events = selected_events[:150]
+        parsed_events.sort(key=lambda x: x["dt_obj"])
 
     formatted_blocks = []
     for ev in parsed_events:
@@ -237,7 +264,7 @@ def pre_filter_evtx_events(batch_text: str, case_context: str = "", playbook_tex
             u_info = f"{ev['user']} (Created/Added by: {ev['creator_user']})"
         formatted_blocks.append(
             f"[{ev['timestamp_str']}] Host: {ev['computer']} | User: {u_info} | IP: {ev['ip_addr']} | "
-            f"Rule: {ev['matched_rule']} | Event: {ev['raw_line'][:250]}"
+            f"Rule: {ev['matched_rule']} | Event: {ev['raw_line'][:1000]}"
         )
 
     return "\n".join(formatted_blocks)

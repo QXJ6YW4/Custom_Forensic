@@ -83,6 +83,10 @@ def parse_mft_line_python(line: str) -> Optional[Dict[str, Any]]:
         except ValueError:
             dt_obj = None
 
+    # Strict Forensic Timestamp Enforcement: Reject lines without authentic incident timestamps or epoch dates
+    if dt_obj is None or dt_obj.year <= 1970 or dt_obj.year > 2050:
+        return None
+
     # 2. Extract Computer Hostname
     computer = "Unknown_Host"
     comp_match = re.search(r'(?:Computer|Host|Machine|ComputerName)[:=]\s*([^\s,;|]+)', line_str, re.IGNORECASE)
@@ -105,7 +109,7 @@ def parse_mft_line_python(line: str) -> Optional[Dict[str, Any]]:
 
     return {
         "dt_obj": dt_obj,
-        "timestamp_str": dt_obj.strftime("%Y-%m-%d %H:%M:%S") if dt_obj else "1970-01-01 00:00:00",
+        "timestamp_str": dt_obj.strftime("%Y-%m-%d %H:%M:%S"),
         "computer": computer,
         "file_path": file_path,
         "source_csv": source_csv,
@@ -181,7 +185,7 @@ def pre_filter_mft_events(batch_text: str, case_context: str = "", playbook_text
     if not parsed_events:
         return "No anomalous domain activity recorded."
 
-    parsed_events.sort(key=lambda x: x["dt_obj"] if x["dt_obj"] else datetime.min)
+    parsed_events.sort(key=lambda x: x["dt_obj"])
 
     formatted_blocks = [
         f"[{ev['timestamp_str']}] Host: {ev['computer']} | Path: {ev['file_path']} | "

@@ -21,6 +21,12 @@
 - After any code modification, run the automated test suite (`python3 -m unittest discover tests`) via terminal.
 - Do NOT declare a task complete if tests fail or if syntax errors exist.
 
+## 5. STRICT TIMESTAMP & HOSTNAME INTEGRITY (ZERO EPOCH DATES)
+- NEVER allow default or epoch timestamps (`1970-01-01 00:00:00`, `1970-`, `1969-`, `0000-00-00`) in parser outputs, telemetry feeds, or report tables.
+- Any line lacking an authentic timestamp is NOT a forensic log event and must be rejected during specialist line parsing.
+- Verifier Node must programmatically flag ANY occurrence of `1970-01-01` or `Unknown_Host` as a Critical Integrity Violation and prevent final certification until purged.
+- Sub-agent heuristic alert summaries must never be prepended into raw log evidence lines.
+
 ---
 
 ## Master Artifact Tool Reference Mapping Table
@@ -29,8 +35,8 @@ The following ground rules defined by the investigator MUST be strictly enforced
 
 1. **`EvtxECmd` / `EvtxECmd_Output.csv` / `.evtx`**  
    -> **Windows Event Logs ONLY** (Logons EID 4624/4625, Service Installs EID 7045, Process Creations EID 4688, Log Cleared EID 1102, Privilege Escalation EID 4672, Account Modifications EID 4720/4732).  
-   *STRICT RULE: CITE ONLY EvtxECmd for Logons & Authentication (Section 5.1). NEVER cite LECmd, MFTECmd, RECmd, or PECmd for Logons & Authentication.*  
-   *STRICT LOGON USERNAME RULE: For Channel `Security` and Authentication Events (EID 4624 / 4625 / 4672), ALWAYS extract the Target Username from the `PayloadData1` column (e.g. `Target: DOMAIN\Username` or `Target: \Username`). NEVER use the `UserName` column (which contains `-\-` or the calling machine account `WIN-XXX$`).*  
+   *STRICT LOGON USERNAME RULE: ONLY for Event ID 4624 (Successful Logon) and 4625 (Failed Logon, Channel: `Security`), ALWAYS extract the Target Username from the `PayloadData1` column (e.g. `Target: DOMAIN\Username` or `Target: \Username`). NEVER use the `UserName` column (which contains `-\-` or the calling machine account `WIN-XXX$`).*  
+   *STRICT OTHER EVENT IDS USERNAME RULE: For ALL OTHER Event IDs (including Security Group Creation & Enumeration EID 4731/4799, Logon Group Token & SID Assignment EID 4627, Admin Privileges EID 4672, Service Installations EID 7045, Process Creations EID 4688), ALWAYS extract the user strictly from the `UserName` / `User Name` column. NEVER look at `PayloadData1` for these events because `PayloadData1` contains security group names (e.g. `Builtin\Remote Desktop Users`), SIDs (`S-1-5-18`), or logon tokens (`INTERACTIVE`), which are NOT human users.*  
    *STRICT ACCOUNT MODIFICATION RULE: For EID 4720 (User Account Created) and EID 4732 (Member Added to Local Group), the `UserName` column contains the TARGET username created or added, while the `PayloadData1` column contains the CREATOR / ACTOR username who performed the action.*
 
 2. **`MFTECmd_$MFT` / `MFTECmd` / `$MFT`**  

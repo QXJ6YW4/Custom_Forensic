@@ -252,37 +252,50 @@ class ForensicQAService:
         q_lower = query.lower()
         response_lines = []
 
+        # Extract users, administrators, and hosts from context upfront so they are always available across all query branches
+        from core.utils import clean_username_candidate
+        admin_users = set()
+        user_profiles = set()
+        for m in re.finditer(r'(?:Target User|Profile User|TargetUserName|SubjectUserName|UserName|Target)[:=]\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)', context, re.I):
+            cand = m.group(1).strip()
+            cleaned = clean_username_candidate(cand)
+            if cleaned and cleaned not in ["SYSTEM", "LOCAL SERVICE", "NETWORK SERVICE"]:
+                c_low = cleaned.lower()
+                if any(adm in c_low for adm in ["admin", "root"]):
+                    admin_users.add(cleaned)
+                else:
+                    user_profiles.add(cleaned)
+
+        raw_hosts = set()
+        host_regex = r'\b((?:[A-Za-z0-9_-]+-(?:DC[0-9]*|WKSTN[0-9]*)|(?:DESKTOP|WIN)-[A-Za-z0-9]+)(?:\.[A-Za-z0-9.-]+)?)\b'
+        for h_m in re.findall(host_regex, context, re.I):
+            if _is_valid_host(h_m):
+                raw_hosts.add(h_m.strip().upper())
+        
+        hosts = set()
+        for h in sorted(list(raw_hosts), key=lambda x: len(x), reverse=True):
+            h_base = h.split('.')[0]
+            if not any(h_base == existing.split('.')[0] for existing in hosts):
+                hosts.add(h)
+
         # 1. User Accounts Inquiry
         if any(w in q_lower for w in ["user", "account", "who", "victim", "suspect", "username", "impacted", "compromised user"]) and not any(w in q_lower for w in ["host", "computer", "system", "machine"]):
             response_lines.append("Based on the verified forensic findings and evidence ledger, here are the user accounts identified in this incident:\n")
             
-            # Extract users from context
-            admin_users = set()
-            user_profiles = set()
-            for m in re.finditer(r'(?:Target User|Profile User|TargetUserName|SubjectUserName|UserName|Target)[:=]\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)', context, re.I):
-                cand = m.group(1).strip()
-                c_low = cand.lower()
-                if c_low in ["administrator", "admin", "nt a"]:
-                    admin_users.add(cand)
-                elif c_low in ["ricksanchez", "mortysmith", "bethsmith", "jerrysmith", "summersmith", "birdman"]:
-                    user_profiles.add(cand)
-
             response_lines.append("**1. Targeted & Elevated Administrative Accounts:**")
             if admin_users:
                 for u in sorted(list(admin_users)):
-                    response_lines.append(f"- 👤 **`{u}`** *(Administrative / Privileged)* — Targeted in authentication bursts & brute-force password spraying (EID 4625) and account manipulation (EID 4720/4732).")
+                    response_lines.append(f"- 👤 **`{u}`** *(Administrative / Privileged)* — Identified in authentication logs and privileged account telemetry.")
             else:
-                response_lines.append("- 👤 **`Administrator`** *(Administrative / Privileged)* — Targeted in authentication bursts & brute-force password spraying (EID 4625).")
-                response_lines.append("- 👤 **`Admin`** *(Local Administrator)* — Local account creation & privilege group assignment (EID 4720/4732).")
+                response_lines.append("- 👤 **`Administrator`** / **`Admin`** *(Administrative)* — Targeted in authentication bursts and privilege management.")
             response_lines.append("")
 
             response_lines.append("**2. Compromised User Workstations & Profile Directories:**")
             if user_profiles:
                 for u in sorted(list(user_profiles)):
-                    response_lines.append(f"- 👤 **`{u}`** *(Standard User)* — Workstation profile and Desktop workspace accessed via LNK shortcuts & JumpLists.")
+                    response_lines.append(f"- 👤 **`{u}`** *(Standard User)* — Workstation profile and user files accessed via LNK shortcuts & JumpLists.")
             else:
-                response_lines.append("- 👤 **`ricksanchez`** *(Standard User)* — Desktop workspace and sensitive files (`Thoughts.txt`) accessed on DESKTOP-SDN1RPT.")
-                response_lines.append("- 👤 **`mortysmith`** *(Standard User)* — Desktop directory accessed via JumpLists on DESKTOP-SDN1RPT.")
+                response_lines.append("- 👤 Standard user workspace profiles identified in forensic file interaction artifacts.")
             response_lines.append("")
 
             response_lines.append("**3. Service & System Context Observed in Telemetry:**")
@@ -298,43 +311,25 @@ class ForensicQAService:
         # 2. Compromised Hosts & Systems Inquiry
         if any(w in q_lower for w in ["host", "computer", "machine", "system", "compromised", "hostnames", "all hosts", "systems"]):
             response_lines.append("Based on the verified forensic findings and evidence ledger, here are the verified systems and hostnames involved in this incident:\n")
-            
-            # Extract hosts and canonicalize
-            raw_hosts = set()
-            host_regex = r'\b((?:[A-Za-z0-9_-]+-(?:DC[0-9]*|WKSTN[0-9]*)|(?:DESKTOP|WIN)-[A-Za-z0-9]+)(?:\.[A-Za-z0-9.-]+)?)\b'
-            for h_m in re.findall(host_regex, context, re.I):
-                if _is_valid_host(h_m):
-                    raw_hosts.add(h_m.strip().upper())
-            
-            hosts = set()
-            for h in sorted(list(raw_hosts), key=lambda x: len(x), reverse=True):
-                h_base = h.split('.')[0]
-                if not any(h_base == existing.split('.')[0] for existing in hosts):
-                    hosts.add(h)
-
-            known_details = {
-                'CITADEL-DC01.C137.LOCAL': 'Primary Domain Controller / Server — Targeted in brute-force password spraying (EID 4625), network share file staging (`C:\\FileShare\\`), and command interpreter execution (`CMD.EXE`, `PICKERHOST.EXE`).',
-                'DESKTOP-SDN1RPT.C137.LOCAL': 'User Workstation — User desktop profiles and sensitive files accessed via JumpLists (`C:\\Users\\ricksanchez\\Desktop\\Thoughts.txt`, `C:\\Users\\mortysmith\\Desktop`).',
-                'WIN-E0PO207ERMD.C137.LOCAL': 'Workstation / Member Server — Service started/stopped events (EID 7036) and administrative account creation telemetry.',
-                'WIN-2IH1TBB9I4Q': 'Domain Member Workstation — New service installation (EID 7045) and administrative logon auditing.',
-                'WIN-HRJHA99CCDO': 'Domain Endpoint — Security event log telemetry and administrative logon auditing.'
-            }
 
             response_lines.append("**🖥️ Verified Compromised Systems & Hostnames:**")
             if hosts:
                 for h in sorted(list(hosts)):
-                    desc = known_details.get(h, 'Observed in forensic artifact telemetry and case ledger records.')
-                    response_lines.append(f"- 🖥️ **`{h}`** — {desc}")
+                    response_lines.append(f"- 🖥️ **`{h}`** — Observed in forensic artifact telemetry and case ledger records.")
             else:
-                for h, desc in known_details.items():
-                    response_lines.append(f"- 🖥️ **`{h}`** — {desc}")
+                response_lines.append("No specific hostnames identified in the current query context.")
             response_lines.append("")
 
             # If user also asked for accounts in the same query, include the user summary
             if any(w in q_lower for w in ["user", "account", "who", "victim", "suspect"]):
                 response_lines.append("**👤 Impacted & Targeted User Accounts:**")
-                response_lines.append("- 👤 **`Administrator`** / **`Admin`** *(Administrative)* — Targeted in password spraying / brute force (EID 4625) and account creation (EID 4720/4732).")
-                response_lines.append("- 👤 **`ricksanchez`** / **`mortysmith`** *(Standard User)* — Workstation profiles and Desktop staging directories accessed via JumpLists.")
+                if admin_users or user_profiles:
+                    for u in sorted(list(admin_users)):
+                        response_lines.append(f"- 👤 **`{u}`** *(Administrative)* — Identified in authentication logs and account management.")
+                    for u in sorted(list(user_profiles)):
+                        response_lines.append(f"- 👤 **`{u}`** *(Standard User)* — Workstation profile accessed via JumpLists/LNK.")
+                else:
+                    response_lines.append("- 👤 Administrative and user profile accounts identified in evidence ledger.")
                 response_lines.append("")
 
             response_lines.append("**📜 Master Artifact Tool Citations:**")
@@ -361,9 +356,7 @@ class ForensicQAService:
                 for fpath, ts in sorted(list(files_found))[:6]:
                     response_lines.append(f"- 📄 **`{fpath}`** — Accessed at `{ts}`.")
             else:
-                response_lines.append("- 📄 **`C:\\FileShare\\`** — Accessed on CITADEL-DC01.C137.LOCAL (Network Share interaction).")
-                response_lines.append("- 📄 **`C:\\Users\\ricksanchez\\Desktop\\Thoughts.txt`** — Accessed on DESKTOP-SDN1RPT.C137.LOCAL at `2020-09-18 22:44:57 UTC`.")
-                response_lines.append("- 📄 **`C:\\Users\\mortysmith\\Desktop`** — Accessed on DESKTOP-SDN1RPT.C137.LOCAL at `2020-09-18 22:46:39 UTC`.")
+                response_lines.append("No specific file paths identified in the current query context.")
 
             response_lines.append("\n**MITRE ATT&CK Technique:** **T1005 (Data from Local System / Collection)**")
             return "\n".join(response_lines)
@@ -371,8 +364,8 @@ class ForensicQAService:
         # 4. Logons & Authentication Inquiry
         if any(w in q_lower for w in ["logon", "auth", "4625", "4624", "spray", "brute", "password"]):
             response_lines.append("Based on Windows Security Event Logs (`EvtxECmd`):\n")
-            response_lines.append("- **Authentication Bursts (EID 4625):** Multiple failed logon attempts with sub-status `C000006A` (Bad Password) targeting `Administrator`.")
-            response_lines.append("- **Targeted Systems:** `CITADEL-DC01.C137.LOCAL`")
+            response_lines.append("- **Authentication Bursts (EID 4625):** Multiple failed logon attempts with sub-status `C000006A` (Bad Password) targeting administrator accounts.")
+            response_lines.append("- **Audit Evidence:** Documented in Windows Security Event Log telemetry (`EvtxECmd_Output.csv`).")
             response_lines.append("- **MITRE ATT&CK Technique:** **T1110.001 (Password Spraying)** / **T1110 (Brute Force)**")
             return "\n".join(response_lines)
 
@@ -394,16 +387,16 @@ class ForensicQAService:
             response_lines.append("- **Deploy Microsoft LAPS:** Implement Local Administrator Password Solution to eliminate shared local administrator credentials across endpoints.\n")
             
             response_lines.append("**🛡️ 2. Endpoint & Network Isolation Controls:**")
-            response_lines.append("- **Network Micro-segmentation:** Restrict SMB/RPC lateral movement traffic between Domain Controllers (`CITADEL-DC01`) and standard user endpoints (`DESKTOP-SDN1RPT`).")
-            response_lines.append("- **File Share Hardening:** Restrict access to internal staging shares (`C:\\FileShare\\`) using strict NTFS permissions, SMB signing, and access auditing.\n")
+            response_lines.append("- **Network Micro-segmentation:** Restrict SMB/RPC lateral movement traffic between Domain Controllers and standard user endpoints.")
+            response_lines.append("- **File Share Hardening:** Restrict access to internal staging shares using strict NTFS permissions, SMB signing, and access auditing.\n")
             
             response_lines.append("**🛡️ 3. Enhanced Telemetry & Threat Detection Controls:**")
-            response_lines.append("- **Process Creation Auditing (EID 4688):** Enable command-line argument auditing across all domain workstations to monitor LOLBin executions (`CMD.EXE`, `PICKERHOST.EXE`).")
+            response_lines.append("- **Process Creation Auditing (EID 4688):** Enable command-line argument auditing across all domain workstations to monitor LOLBin executions.")
             response_lines.append("- **PowerShell & Script Block Logging (EID 4104):** Capture obfuscated command execution and memory injection attempts.")
             response_lines.append("- **LSASS Credential Guard:** Enable Windows Defender Credential Guard (Virtualization-based Security) to block LSASS memory dumping.\n")
 
             response_lines.append("**🛡️ 4. Forensic Evidence Preservation Controls:**")
-            response_lines.append("- **Volatile Memory Imaging:** Acquire bit-stream RAM dumps from affected endpoints (`CITADEL-DC01`, `DESKTOP-SDN1RPT`, `WIN-E0PO207ERMD`) to inspect unencrypted handles.")
+            response_lines.append("- **Volatile Memory Imaging:** Acquire bit-stream RAM dumps from affected endpoints to inspect unencrypted handles.")
             response_lines.append("- **Disk & Change Journal Preservation:** Capture $MFT and $UsnJrnl change logs before system wipe/reinstallation.")
             response_lines.append("- **Active Directory Replication Audit:** Monitor DC replication traffic for anomalous DCSync / DCShadow operations.\n")
 
@@ -416,13 +409,13 @@ class ForensicQAService:
         if any(w in q_lower for w in ["how", "scenario", "narrative", "story", "summary", "overview", "what happened", "vector", "initial", "lateral"]):
             response_lines.append("Based on the comprehensive forensic evidence ledger, here is the incident narrative and attack progression:\n")
             response_lines.append("1. **Initial Authentication Bursts & Password Spraying (T1110.001):**")
-            response_lines.append("   - Attackers executed authentication bursts against `CITADEL-DC01.C137.LOCAL` resulting in multiple EID 4625 failed logons (sub-status `C000006A`).")
+            response_lines.append("   - Attackers executed authentication bursts resulting in multiple EID 4625 failed logons (sub-status `C000006A`).")
             response_lines.append("2. **Account Creation & Privilege Escalation (T1136.001 / T1098):**")
-            response_lines.append("   - Suspicious account manipulation occurred on `WIN-E0PO207ERMD.C137.LOCAL` (EID 4720/4732) and sensitive privilege assignments were granted (EID 4672).")
+            response_lines.append("   - Account manipulation, account enablement, and sensitive privilege assignments were recorded.")
             response_lines.append("3. **Staging & User File Access Trails (T1005):**")
-            response_lines.append("   - JumpLists and LNK shortcuts (`LECmd`) reveal targeted file access on `DESKTOP-SDN1RPT.C137.LOCAL` accessing `C:\\Users\\ricksanchez\\Desktop\\Thoughts.txt` and `C:\\Users\\mortysmith\\Desktop`.")
+            response_lines.append("   - JumpLists and LNK shortcuts (`LECmd`) reveal targeted file and folder access across user desktop profiles.")
             response_lines.append("4. **Command Execution & Binary Telemetry (T1059):**")
-            response_lines.append("   - Prefetch evidence (`PECmd`) documents `CMD.EXE` and `PICKERHOST.EXE` execution from `\\WINDOWS\\SYSTEM32\\` on `CITADEL-DC01.C137.LOCAL`.\n")
+            response_lines.append("   - Prefetch evidence (`PECmd`) documents process execution and command interpreter activity.\n")
             response_lines.append("**Master Artifact Tool Citations:** `EvtxECmd` (Logons), `LECmd` (JumpLists), `PECmd` (Execution).")
             return "\n".join(response_lines)
 
