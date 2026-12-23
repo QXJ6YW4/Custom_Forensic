@@ -1,0 +1,62 @@
+# ==============================================================================
+# AI KNOWLEDGE BASE INGESTION DOCUMENT: DETECTION ENGINEERING
+# Topic: Direct Data Collection/Exfiltration via Compromised Session
+# ==============================================================================
+
+Title: Correlated File Access During Suspect Logon Session
+Tactic: Collection (TA0009) / Exfiltration (TA0010)
+Techniques: T1039 (Data from Network Shared Drive), T1078 (Valid Accounts)
+Data Sources: Windows Security Event Logs
+
+1. THE BLIND SPOT:
+Standard DLP and staging detections fail when an adversary uses a compromised, 
+valid credential to directly read sensitive files over a network share or RDP. 
+The system sees a "normal" user accessing "normal" files.
+
+2. THE DETECTION LOGIC (CORRELATION REQUIREMENT):
+To detect this, the system must link two separate events that share the same 
+temporary 'Logon ID' (TargetLogonId). 
+
+    -> Trigger A (The Compromised Session): A logon event that is anomalous 
+       but successful.
+    -> Trigger B (The Collection): High-volume file read operations occurring 
+       exclusively within the Logon ID established in Trigger A.
+
+3. LOG REQUIREMENTS & PREREQUISITES:
+- Windows Event ID 4624 (Successful Logon)
+- Windows Event ID 4663 (Attempt to Access Object)
+- Prerequisite: Object Access Auditing must be enabled on the target sensitive 
+  file shares, and the Accesses list must log 'ReadData (or ListDirectory)'.
+
+4. CORRELATION PLAYBOOK FOR SIEM/AI:
+
+Step 1: Identify the Suspect Session (Event ID 4624)
+Flag a successful logon if it meets one or more of these contextual anomalies:
+- Logon Type is 3 (Network) or 10 (RDP).
+- The Source IP matches a known Threat Intel indicator or Anonymizer (VPN/Tor).
+- Impossible travel (e.g., user logged in from New York, then 1 hour later 
+  authenticates from a foreign IP).
+- First time this specific user has authenticated from this specific Source IP.
+-> ACTION: Extract the 'TargetLogonId' and the 'TargetUserName'.
+
+Step 2: Monitor File Access within the Session (Event ID 4663)
+Filter object access events strictly for the 'TargetLogonId' extracted in Step 1.
+- Look for Accesses containing '%%4416' (ReadData).
+- Ignore executions (%%4424).
+-> ACTION: Count the distinct number of 'ObjectName' (files) accessed.
+
+Step 3: Threshold and Alert Generation
+If the suspect session reads more than [X] sensitive files within a [Y] minute 
+window, generate a High-Severity Alert. (e.g., > 50 files in 5 minutes).
+
+5. PSEUDO-QUERY (SIEM AGNOSTIC):
+SELECT LogonEvent.TargetUserName, LogonEvent.SourceIp, FileEvent.ObjectName
+FROM Event4624 AS LogonEvent
+JOIN Event4663 AS FileEvent 
+  ON LogonEvent.TargetLogonId = FileEvent.SubjectLogonId
+WHERE 
+  LogonEvent.IsAnomalous = TRUE 
+  AND FileEvent.AccessMask INCLUDES 'ReadData'
+GROUP BY LogonEvent.TargetLogonId
+HAVING COUNT(FileEvent.ObjectName) > 50
+WITHIN 5 MINUTES;
