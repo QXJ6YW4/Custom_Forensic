@@ -102,11 +102,21 @@ def parse_execution_line_python(line: str) -> Optional[Dict[str, Any]]:
     if csv_match:
         source_csv = csv_match.group(1).strip()
 
-    # 4. Extract Executable Path / Name
+    # 4. Extract Executable Path / Name (Supports spaces in filenames like 'FTK IMAGER.EXE' and PECmd ExecutableName fields)
     exe_path = "N/A"
-    path_match = re.search(r'([a-zA-Z]:\\[^\s,;|"]+\.(?:exe|dll|bat|ps1|vbs|ashx|aspx))', line_str, re.IGNORECASE)
-    if path_match:
-        exe_path = path_match.group(1)
+    field_exe_m = re.search(r'(?:FullPath|ExecutableName|ProgramName|Path)[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+    if field_exe_m:
+        cand_exe = field_exe_m.group(1).strip(' "\'\t')
+        if cand_exe and cand_exe.lower() not in ("n/a", "na", "none", "null"):
+            exe_path = cand_exe
+    if exe_path == "N/A":
+        path_match = re.search(r'([a-zA-Z]:\\[^|"\r\n]+?\.(?:exe|dll|bat|ps1|vbs|ashx|aspx|cmd|msi))', line_str, re.IGNORECASE)
+        if path_match:
+            exe_path = path_match.group(1).strip()
+        else:
+            bare_exe = re.search(r'\b([a-zA-Z0-9_\-\. ]{2,60}\.(?:exe|bat|ps1|vbs))\b', line_str, re.IGNORECASE)
+            if bare_exe:
+                exe_path = bare_exe.group(1).strip()
 
     return {
         "dt_obj": dt_obj,
@@ -226,9 +236,32 @@ def run_execution_agent(batch_text: str, map_llm, case_context: str = "", playbo
     context_injection = f"CRITICAL CASE TIMEFRAME & INTELLIGENCE:\n{case_context}\n" if case_context else ""
     chain = EXECUTION_PROMPT | map_llm
 
-    return str(chain.invoke({
+    llm_out = str(chain.invoke({
         "context": structured_events,
         "context_injection": context_injection,
         "playbook_text": playbook_text,
         "sigma_rules": sigma_rules
-    }))
+    })).strip()
+
+    # Ground Rule 2 Anti-Collapse Guard: preserve parsed execution rows if 3B model collapses
+    if ("no anomalous domain activity" in llm_out.lower() or "**Executable Name:**" not in llm_out) and structured_events:
+        fallback_blocks = []
+        for line in structured_events.splitlines():
+            m = re.match(
+                r'^\[(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\]\s*Host:\s*([^|]+)\|\s*Path:\s*([^|]+)\|\s*Rule:\s*([^|]+)\|\s*Source_CSV_File:\s*([^|]+)',
+                line.strip()
+            )
+            if m:
+                ts_v, h_v, p_v, r_v, csv_v = [g.strip() for g in m.groups()]
+                if p_v and p_v != "N/A":
+                    fallback_blocks.append(
+                        f"- **Timestamp:** {ts_v} UTC\n"
+                        f"  - **Computer/Hostname:** {h_v}\n"
+                        f"  - **Executable Name:** {p_v}\n"
+                        f"  - **Matched Threat Rule:** {r_v}\n"
+                        f"  - **Source CSV File:** {csv_v}"
+                    )
+        if fallback_blocks:
+            return "\n\n".join(fallback_blocks)
+
+    return llm_out

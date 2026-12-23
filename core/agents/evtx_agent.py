@@ -132,11 +132,26 @@ def parse_evtx_line_python(line: str) -> Optional[Dict[str, Any]]:
         if user == "N/A" or user.endswith('$') or not clean_username_candidate(user):
             user = "SYSTEM" if ("system" in line_str.lower() or "nt authority" in line_str.lower() or event_id == 4672) else "N/A"
 
-    # 5. Extract Source IP Address
+    # 5. Extract Source IP Address & Remote Workstation (supports 'RemoteHost: host (1.2.3.4)', 'RemoteHost: kali (-)', 'Address: 10.x.x.x')
     ip_addr = "N/A"
-    ip_match = re.search(r'["\']?(?:IpAddress|SourceIp|RemoteHost|Ip)["\']?[:=]\s*["\']?([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})', line_str, re.IGNORECASE)
-    if ip_match:
-        ip_addr = ip_match.group(1).strip()
+    rh_match = re.search(r'["\']?(?:RemoteHost|IpAddress|SourceIp|SourceNetworkAddress|Address)["\']?[:=]\s*["\']?([^|,"\r\n]+)', line_str, re.IGNORECASE)
+    if rh_match:
+        rh_val = rh_match.group(1).strip()
+        ipv4_m = re.search(r'(\d{1,3}(?:\.\d{1,3}){3})', rh_val)
+        host_paren_m = re.match(r'^([a-zA-Z0-9_\-\.]+)\s*\(([^)]+)\)', rh_val)
+        if ipv4_m and host_paren_m:
+            w_name = host_paren_m.group(1).strip()
+            ip_addr = f"{ipv4_m.group(1)} ({w_name})" if w_name and w_name != "-" else ipv4_m.group(1)
+        elif ipv4_m:
+            ip_addr = ipv4_m.group(1)
+        elif host_paren_m and host_paren_m.group(1).strip() not in ("-", "N/A", ""):
+            ip_addr = host_paren_m.group(1).strip()
+
+    # 5b. Extract Channel for channel-scoped Event ID disambiguation (e.g. Security 1102 vs RDPClient 1102)
+    channel = "Unknown"
+    ch_m = re.search(r'["\']?Channel["\']?[:=]\s*["\']?([^|,;"\r\n]+)', line_str, re.IGNORECASE)
+    if ch_m:
+        channel = ch_m.group(1).strip()
 
     # 6. Extract Failure Code for EID 4625
     failure_code = None
@@ -146,6 +161,7 @@ def parse_evtx_line_python(line: str) -> Optional[Dict[str, Any]]:
 
     return {
         "event_id": event_id,
+        "channel": channel,
         "dt_obj": dt_obj,
         "timestamp_str": dt_obj.strftime("%Y-%m-%d %H:%M:%S"),
         "computer": computer,
@@ -209,8 +225,25 @@ def pre_filter_evtx_events(batch_text: str, case_context: str = "", playbook_tex
                 matched_rule = rule_tag
                 break
 
-        # Check static critical EIDs
-        if not matched_rule and eid in CRITICAL_EVTX_EIDS:
+        # Check static critical EIDs with strict Channel disambiguation (per Knowledge.yaml Section 9)
+        ch_lower = str(parsed.get("channel", "")).lower()
+        if not matched_rule and eid == 1102:
+            if "terminalservices" in ch_lower or "rdpclient" in line_lower or "multi-transport connection" in line_lower:
+                matched_rule = "🔄 [Outbound RDP Multi-Transport Lateral Movement]"
+            elif ch_lower == "security" or "audit log was cleared" in line_lower:
+                matched_rule = "🚨 [Security Log Cleared]"
+            else:
+                matched_rule = "📋 [Event EID 1102]"
+        elif not matched_rule and eid == 104:
+            if "timezonebias" in line_lower or "timezone bias" in line_lower:
+                matched_rule = "🕒 [RDP Client Timezone Offset Telemetry]"
+            elif "cleared" in line_lower:
+                matched_rule = "🚨 [System Log Cleared]"
+            else:
+                matched_rule = "📋 [Event EID 104]"
+        elif not matched_rule and eid == 1024 and ("rdp" in line_lower or "terminalservices" in ch_lower):
+            matched_rule = "🔄 [Outbound RDP Lateral Movement Connection Attempt]"
+        elif not matched_rule and eid in CRITICAL_EVTX_EIDS:
             matched_rule = CRITICAL_EVTX_EIDS[eid]
             if eid == 4625 and parsed["failure_code"]:
                 matched_rule += f" (Failure Code: {parsed['failure_code']})"

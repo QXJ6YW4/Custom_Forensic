@@ -261,58 +261,78 @@ with st.sidebar:
     available_models = get_installed_ollama_models(ollama_url)
     
     # Lead Synthesis & Chatbot Model (Drafter)
+    drafter_default_idx = 0
+    for idx, m in enumerate(available_models):
+        if "qwen3.5:9b-mlx" in m.lower():
+            drafter_default_idx = idx
+            break
+        elif "qwen3.5" in m.lower():
+            drafter_default_idx = idx
+            break
+
     model_name = st.selectbox(
         "Lead Synthesis & Chat Model (Master Report Drafter)", 
-        options=available_models if available_models else ["gemma4:latest"], 
-        index=0 if available_models else 0, 
+        options=available_models if available_models else ["qwen3.5:9b-mlx"], 
+        index=drafter_default_idx if available_models else 0, 
         disabled=st.session_state.is_analyzing,
-        help="High-capacity model (e.g., qwen3.5:9b-mlx, qwen2.5-coder:7b) used for Master Report narrative synthesis and Q&A Chatbot."
+        help="High-capacity model (e.g., qwen3.5:9b-mlx) used for Master Report narrative synthesis and Q&A Chatbot."
     )
 
     # Lead Verifier & Auditor Model (Adversarial Quality Check)
     verifier_default_idx = 0
     for idx, m in enumerate(available_models):
-        if any(v_kw in m.lower() for v_kw in ["foundation", "reasoning", "sec", "deepseek", "14b", "8b", "llama3"]):
+        if "notmythos" in m.lower():
+            verifier_default_idx = idx
+            break
+        elif any(v_kw in m.lower() for v_kw in ["foundation", "reasoning", "sec", "deepseek", "14b", "8b", "llama3"]):
             verifier_default_idx = idx
             break
 
     verifier_model_name = st.selectbox(
         "Lead Verifier & Auditor Model (Adversarial Quality Assurance)",
-        options=available_models if available_models else ["gemma4:latest"],
+        options=available_models if available_models else ["CyberCrew/notmythos-8b:latest"],
         index=verifier_default_idx if available_models else 0,
         disabled=st.session_state.is_analyzing,
-        help="Specialized cybersecurity reasoning model (e.g., axonvertex/Foundation-Sec-8B-Reasoning) used by LangGraph Verifier Node for independent adversarial completeness and citation audits."
+        help="Specialized cybersecurity reasoning model (e.g., CyberCrew/notmythos-8b:latest) used by LangGraph Verifier Node for independent adversarial completeness and citation audits."
     )
     
     # Specialist Sub-Agent Extraction Model
     sub_agent_default_idx = 0
     for idx, m in enumerate(available_models):
-        if any(fast in m.lower() for fast in ["coder", "qwen2.5-coder", "7b", "3b"]):
+        if "qwen2.5-coder:3b" in m.lower():
+            sub_agent_default_idx = idx
+            break
+        elif any(fast in m.lower() for fast in ["coder", "qwen2.5-coder", "3b", "7b"]):
             sub_agent_default_idx = idx
             break
 
     map_model_name = st.selectbox(
         "Sub-Agent Extraction Model (Fast Batch Processing)",
-        options=available_models if available_models else ["gemma4:latest"],
+        options=available_models if available_models else ["qwen2.5-coder:3b"],
         index=sub_agent_default_idx if available_models else 0,
         disabled=st.session_state.is_analyzing,
-        help="Lightweight, fast model (e.g. qwen2.5-coder:7b, qwen2.5:7b) used by the 5 Specialist Sub-Agents for high-speed evidence extraction."
+        help="Lightweight, fast model (e.g. qwen2.5-coder:3b) used by the 5 Specialist Sub-Agents for high-speed evidence extraction."
     )
 
     # Dynamic Ollama Embedding Model Selectbox
     default_embed_idx = 0
     for idx, m in enumerate(available_models):
-        if any(emb in m.lower() for emb in ["bge-m3", "nomic-embed", "embed", "mxbai", "snowflake"]):
+        if "bge-m3" in m.lower():
+            default_embed_idx = idx
+            break
+        elif any(emb in m.lower() for emb in ["nomic-embed", "embed", "mxbai", "snowflake"]):
             default_embed_idx = idx
             break
 
     embed_model_name = st.selectbox(
         "Ollama Embedding Model", 
-        options=available_models if available_models else ["nomic-embed-text"],
+        options=available_models if available_models else ["bge-m3:latest"],
         index=default_embed_idx if available_models else 0,
         disabled=st.session_state.is_analyzing,
         help="Local model used for vector retrieval and background Q&A indexing."
     )
+
+    st.caption("🔒 **Hard Temperature Lock:** `0.0` (Strict Evidentiary Grounding)")
 
     enable_bg_qa_indexing = st.toggle(
         "Enable Background Chatbot Q&A Embedding Indexing", 

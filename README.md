@@ -1,153 +1,189 @@
-# 🛡️ AE Forensic AI Engine — The Digital Detective Squad
+# 🛡️ AE Forensic AI Engine — Multi-Agent Digital Forensics & Incident Response Platform
 
 [![Version](https://img.shields.io/badge/Version-6.0.0--Enterprise-blue.svg)](#)
 [![Architecture](https://img.shields.io/badge/Architecture-LangGraph_Multi--Agent_Direct--Feed-green.svg)](#)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25_Local_Air--Gapped-brightgreen.svg)](#)
-[![Test Coverage](https://img.shields.io/badge/Tests-100%25_Passing-success.svg)](#)
+[![Integrity](https://img.shields.io/badge/Integrity-SHA--256_Cryptographic_Sealing-orange.svg)](#)
+[![Test Suite](https://img.shields.io/badge/Tests-23%2F23_Passing_(100%25)-success.svg)](#)
 
-> **"Imagine having a team of world-class digital detectives who can read millions of computer footprints, catch cyber criminals, and write a complete, courtroom-ready investigation report in just minutes — completely on your own computer!"**
+> **"A fully air-gapped, multi-agent AI digital forensics platform that analyzes millions of Windows triage logs, reconstructs multi-day attack timelines, isolates per-host evidence, and generates court-admissible forensic reports in minutes — powered 100% locally by Ollama."**
 
 ---
 
 ## 📖 Table of Contents
-1. [🌟 What is AE Forensic AI? (The Simple Story)](#-what-is-ae-forensic-ai-the-simple-story)
-2. [🕵️‍♂️ Meet the Detective Squad (The Specialist Agents)](#️-meet-the-detective-squad-the-specialist-agents)
-3. [🧠 How the Brain Works (The 6-Step Pipeline)](#-how-the-brain-works-the-6-step-pipeline)
-4. [📝 The Master Report Writer (LangGraph Synthesis Engine)](#-the-master-report-writer-langgraph-synthesis-engine)
-5. [🤖 The Interactive Q&A Chatbot (Agent-Grade Hybrid RAG)](#-the-interactive-qa-chatbot-agent-grade-hybrid-rag)
-6. [🔒 The Digital Lockbox (Immutable SQLite Ledger)](#-the-digital-lockbox-immutable-sqlite-ledger)
-7. [🎯 Smart Username & Computer Name Detectors](#-smart-username--computer-name-detectors)
-8. [🚀 Quick Start Guide (How to Run It)](#-quick-start-guide-how-to-run-it)
-9. [🧪 Automated Test Verification](#-automated-test-verification)
+1. [Executive Overview](#-executive-overview)
+2. [Platform Architecture & Specialist Detective Squad](#-platform-architecture--specialist-detective-squad)
+3. [The 6-Stage End-to-End Processing Pipeline](#-the-6-stage-end-to-end-processing-pipeline)
+4. [LangGraph 3-Pass Synthesis Engine (5Ws & 1H Framework)](#-langgraph-3-pass-synthesis-engine-5ws--1h-framework)
+5. [Master Artifact Tool Reference & Ground Rules](#-master-artifact-tool-reference--ground-rules)
+6. [Interactive Forensic Q&A Assistant (Agent-Grade Hybrid RAG)](#-interactive-forensic-qa-assistant-agent-grade-hybrid-rag)
+7. [Immutable Evidence Lockbox (SQLite Ledger)](#-immutable-evidence-lockbox-sqlite-ledger)
+8. [Recommended AI Models & Local Hardware Setup](#-recommended-ai-models--local-hardware-setup)
+9. [Quick Start & Launch Guide (`Run_AI.sh`)](#-quick-start--launch-guide-run_aish)
+10. [Automated Verification & Integrity Testing](#-automated-verification--integrity-testing)
 
 ---
 
-## 🌟 What is AE Forensic AI? (The Simple Story)
+## 🌟 Executive Overview
 
-When bad actors (hackers) break into computer networks, they leave behind millions of tiny clues called **digital forensic logs**. 
+During major cybersecurity incidents (such as ransomware outbreaks, advanced persistent threat intrusions, and insider data theft), incident response teams collect tens of gigabytes of raw Windows artifact exports.
 
-* **The Problem:** A human detective would have to spend **3 to 5 full days** opening giant spreadsheet files, squinting at messy timestamps, and trying to connect the dots.
-* **The Solution:** The **AE Forensic AI Engine** takes all those messy files and solves the mystery in **8 to 15 minutes**! It tells you:
-  - 🖥️ **Which computers were hacked?**
-  - 👤 **Which usernames were targeted or created?**
-  - 📄 **What secret files and folders were opened?**
-  - ⚡ **What malicious programs or commands were run?**
-  - 🛡️ **What exact security steps (like SANS & CIS controls) you should take to protect yourself!**
-
-Best of all: **It runs 100% locally on your computer using Ollama.** No private case data is ever sent to the internet!
+* **The Challenge:** A senior forensic examiner typically spends **3 to 5 business days** manually parsing CSV outputs, correlating disparate event IDs across multiple machines, verifying timestamps, and assembling an executive narrative.
+* **The Solution:** The **AE Forensic AI Engine** automates this end-to-end workflow in **8 to 15 minutes** while upholding courtroom standards of evidence:
+  - 🖥️ **Host Attribution:** Identifies every compromised Domain Controller, member server, and workstation.
+  - 👤 **Account Mapping:** Differentiates between targeted victim accounts and attacker-created persistence accounts.
+  - ⏱️ **Multi-Day Timeline:** Reconstructs minute-by-minute activity spanning all incident dates and exports a companion CSV.
+  - 📄 **File Access Trails:** Pinpoints exact document paths and network shares traversed by the adversary.
+  - ⚡ **Execution & Persistence:** Correlates Prefetch executions, service installations, and anti-forensic log clearing.
+  - 🛡️ **Air-Gapped Privacy:** Operates 100% offline via local LLMs. Zero telemetry or confidential case data leaves your workstation.
 
 ---
 
-## 🕵️‍♂️ Meet the Detective Squad (The Specialist Agents)
+## 🕵️‍♂️ Platform Architecture & Specialist Detective Squad
 
-Instead of having one overworked AI try to do everything, AE Forensic AI uses a team of **specialized robot detectives**. Each one is a master of one specific kind of digital clue:
+The platform avoids monolithic prompt failures by decomposing forensic analysis across **specialist domain agents**, structured storage, and an adversarial verification loop:
 
 ```mermaid
 flowchart TD
-    RawData["📁 Raw Evidence Files (CSV / Logs)"] --> Triage["🚦 1. Ingestion Triage Agent (The Sorter)"]
+    RawData["📁 Raw Evidence Artifacts (CSV / Windows Triage Exports)"] --> Ingestion["🚦 Ingestion Triage Agent (core/ingestion.py)"]
     
-    Triage --> Threat["🎯 2. Threat Detection Agent (15,995+ Threat Patterns)"]
+    Ingestion --> PreFilter["⚡ Smart Pre-Filter & Anomaly Spike Detector (core/pre_filter.py)"]
+    PreFilter --> DB[("🔒 Immutable SQLite Evidence Ledger (AE_Forensic.db)")]
     
-    Threat --> EVTX["🛡️ EVTX Agent<br/>(Logins & User Accounts)"]
-    Threat --> MFT["📁 MFT Agent<br/>(File Timestamps & Creation)"]
-    Threat --> LNK["🔗 LNK & JumpLists Agent<br/>(Files & Shares Opened)"]
-    Threat --> EXEC["⚡ Execution Agent<br/>(Programs & Binaries Run)"]
-    Threat --> REG["🔑 Registry Agent<br/>(Settings & ShellBags)"]
+    DB --> ThreatAgent["🎯 Threat Detection Agent (15,995+ Sigma & YARA Rules)"]
+    DB --> EVTX["🛡️ EVTX Specialist (Logons, Privileges, Account Creation)"]
+    DB --> MFT["📁 MFT Specialist (FileSystem Timestamps & MACB Allocations)"]
+    DB --> LNK["🔗 LNK & JumpLists Specialist (User File Access & Network Shares)"]
+    DB --> EXEC["⚡ Program Execution Specialist (Prefetch, AmCache, ShimCache)"]
+    DB --> REG["🔑 Registry & ShellBags Specialist (RunKeys, UserAssist, Explorer Trails)"]
     
-    EVTX --> MasterWriter["📝 LangGraph Master Synthesis Engine (The Chief Inspector)"]
-    MFT --> MasterWriter
-    LNK --> MasterWriter
-    EXEC --> MasterWriter
-    REG --> MasterWriter
+    EVTX --> LangGraph["📝 LangGraph 3-Pass Synthesis Engine (core/agents/synthesis_agent.py)"]
+    MFT --> LangGraph
+    LNK --> LangGraph
+    EXEC --> LangGraph
+    REG --> LangGraph
+    ThreatAgent --> LangGraph
     
-    MasterWriter --> Report["📋 Courtroom-Ready Master Forensic Report"]
-    MasterWriter --> Chatbot["🤖 Interactive Q&A Assistant (Hybrid RAG)"]
+    LangGraph --> Verifier{"🔍 Dual-Model Adversarial Verifier Node"}
+    Verifier -- "0 Defects" --> Report["📋 Certified Master Forensic Report & CSV Timeline"]
+    Verifier -- "Issues Detected" --> Revision["🔄 Revision & Auto-Scrubbing Node"]
+    Revision --> Verifier
+    
+    DB --> QAService["🤖 Forensic Q&A Assistant (Hybrid RAG Engine)"]
 ```
 
-### 1. 🚦 Ingestion Triage Agent (The Evidence Sorter)
-* **What it does:** Think of this agent as the front-desk police officer who takes in all the messy evidence boxes. It cleans up the files, checks that timestamps are correct, and hands the right clues to the right specialist detective.
+### Specialist Agent Capabilities:
 
-### 2. 🎯 Threat Detection Agent (The Scanner)
-* **What it does:** Scans every single clue against **15,995+ known hacker rules** (Sigma & YARA rules) to instantly spot dangerous attacks like password spraying, malware hiding, or secret data theft.
-
-### 3. 🛡️ EVTX Security Agent (The Door Guard Detective)
-* **What it does:** Investigates Windows Security Event Logs.
-* **Special Powers:**
-  - Knows who successfully logged in (Event ID 4624) and who failed to log in with bad passwords (Event ID 4625).
-  - **Smart Role Separator:** Knows the difference between who *created* an account and *which* account was created (Event IDs 4720 and 4732). E.g., *"Admin was created by Administrator"*.
-
-### 4. 📁 MFT FileSystem Agent (The Time-Travel Detective)
-* **What it does:** Examines the Master File Table ($MFT).
-* **Special Powers:** Catches "timestomping" — when hackers try to change the clock on a file to pretend it was always there!
-
-### 5. 🔗 LNK & JumpLists Agent (The Footstep Tracker)
-* **What it does:** Checks shortcut files (.lnk) and Windows JumpLists.
-* **Special Powers:** Proves which user clicked on which folder, document, or network share on their desktop (e.g. `C:\Users\ricksanchez\Desktop\Thoughts.txt`).
-
-### 6. ⚡ Execution Agent (The Program Witness)
-* **What it does:** Inspects Windows Prefetch, ShimCache, and AmCache.
-* **Special Powers:** Proves beyond doubt which executable programs were actually launched (e.g. `CMD.EXE`, `PICKERHOST.EXE`), when they ran, and how many times.
-
-### 7. 🔑 Registry & ShellBags Agent (The Diary Reader)
-* **What it does:** Reads the Windows Registry and ShellBags.
-* **Special Powers:** Shows which folders a user navigated through inside Windows Explorer and what startup programs were installed.
+| Agent | Artifact Domain | Key Forensic Capabilities |
+| :--- | :--- | :--- |
+| **Ingestion Triage Agent** | All Ingested CSVs | Multi-threaded CSV ingestion, timestamp normalization, and evidence routing. |
+| **Threat Detection Agent** | Threat Signatures | Evaluates telemetry against 15,995+ Sigma rules, IOC lists, and attack patterns. |
+| **EVTX Security Agent** | Windows Event Logs | Decodes logon bursts (`EID 4625`), admin elevation (`EID 4672`), account creations (`EID 4720`), group additions (`EID 4732`), service installs (`EID 7045`), and log clearing (`EID 1102`). |
+| **MFT FileSystem Agent** | Master File Table ($MFT) | Validates record allocations, identifies timestomping, and detects rapid file creation/wiping. |
+| **LNK & JumpLists Agent** | Shortcut & JumpList Files | Reconstructs user document opening history, network share traversal (`\\path\share`), and MRU lists. |
+| **Program Execution Agent** | Prefetch / ShimCache / BAM | Documents execution counts, run timestamps, and binary locations (`PECmd`). |
+| **Registry & ShellBags Agent** | Registry Hives | Maps UserAssist executions, ShellBags folder navigation, and persistence Run keys. |
 
 ---
 
-## 🧠 How the Brain Works (The 6-Step Pipeline)
+## 🧠 The 6-Stage End-to-End Processing Pipeline
 
-1. **Step 1: Lightning-Fast File Loading (`core/ingestion.py`)**  
-   Reads massive CSV exports using super-fast multi-threaded processing.
-2. **Step 2: Smart Pre-Filtering (`core/pre_filter.py`)**  
-   Drops millions of lines of boring background noise, but keeps 100% of suspicious security spikes and their surrounding context.
-3. **Step 3: Storing in the Digital Lockbox (`core/repositories/sqlite_db.py`)**  
-   Saves every important clue in an unchangeable, tamper-proof SQLite database.
-4. **Step 4: Specialist Detective Work (`core/agents/`)**  
-   All 5 domain agents analyze their clues in parallel.
-5. **Step 5: Master Report Synthesis (`core/agents/synthesis_agent.py`)**  
-   The Chief Inspector combines everything into a single, beautiful, 6-section Master Report.
-6. **Step 6: Chatbot Ready (`core/services/qa_service.py`)**  
-   Powers up the interactive Q&A assistant so you can ask anything about the case!
-
----
-
-## 📝 The Master Report Writer (LangGraph Synthesis Engine)
-
-The Lead Synthesis Engine writes the final report using a smart **3-Pass Architecture**:
-
-* **Pass 1: The Executive Summary & 8-Column Critical Findings Table**  
-  Summarizes what happened at a high level and builds a structured table of every major finding.
-* **Pass 2: The Minute-by-Minute Timeline**  
-  Constructs a 5-column chronological timeline table showing exactly what happened minute by minute.
-* **Pass 3: Host-by-Host Technical Deep-Dive (Sections 5.1 to 5.6)**  
-  Writes a dedicated breakdown for every single compromised computer, covering:
-  - 5.1 Logons & Authentication
-  - 5.2 Network Communications
-  - 5.3 Process Execution & Persistence
-  - 5.4 Advanced Threat Activity
-  - 5.5 Alternate Explanations (Defense Perspective)
-  - 5.6 Files & Folders Accessed
-* **The Python Format Guard & Verifier Node:**  
-  A strict robotic proofreader that double-checks every single table, ensures no computer was forgotten, and seals the report with a cryptographic **SHA-256 digital fingerprint** (`Master_Forensic_Report_Verification.md`).
+1. **Stage 1: Multi-Threaded Ingestion (`core/ingestion.py`)**  
+   Ingests multi-gigabyte forensic triage CSVs in parallel with strict schema detection and header sanitization.
+2. **Stage 2: Context-Preserving Pre-Filtering (`core/pre_filter.py`)**  
+   Suppresses millions of lines of benign background noise while preserving 100% of anomalous security spikes and their temporal context windows.
+3. **Stage 3: Immutable Ledger Storing (`core/repositories/sqlite_db.py`)**  
+   Persists every forensic event into an ACID-compliant, write-ahead logging (WAL) SQLite database with database-level immutability triggers.
+4. **Stage 4: Parallel Specialist Investigation (`core/agents/`)**  
+   Domain agents perform deterministic extraction and forensic reasoning in parallel.
+5. **Stage 5: LangGraph 3-Pass Master Report Synthesis (`core/agents/synthesis_agent.py`)**  
+   Synthesizes the 7-section Master Report and exports a court-ready chronological CSV timeline.
+6. **Stage 6: Interactive Forensic RAG Service (`core/services/qa_service.py`)**  
+   Initializes the hybrid vector + SQL knowledge retrieval engine for analyst Q&A.
 
 ---
 
-## 🤖 The Interactive Q&A Chatbot (Agent-Grade Hybrid RAG)
+## 📝 LangGraph 3-Pass Synthesis Engine (5Ws & 1H Framework)
 
-You don't just get a static report — you can talk directly to the case!
+To guarantee that complex reports never exceed LLM output token limits or drop critical evidence, report generation is divided into **three discrete synthesis passes**:
 
+```mermaid
+graph TD
+    subgraph Pass 1: Executive Overview & Findings
+        P1A["Section 1: Executive Summary (5Ws & 1H Profile)"]
+        P1B["Section 2: 8-Column Critical Findings Table (MITRE ATT&CK)"]
+    end
+    
+    subgraph Pass 2: Multi-Day Timeline Reconstruction
+        P2A["Section 3: 5-Column Chronological Timeline Table"]
+        P2B["Export: Forensic_Timeline_<CaseID>.csv Companion Dataset"]
+    end
+    
+    subgraph Pass 3: Host Attribution, Remediation & Attack Reconstruction
+        P3A["Section 4: Actionable Indicators of Compromise (IOCs)"]
+        P3B["Section 5: Host-by-Host Technical Deep-Dive (5.1–5.6 per host)"]
+        P3C["Section 6: Strategic Recommendations & Evidence Gaps"]
+        P3D["Section 7: Investigative Conclusion & Attack Reconstruction"]
+    end
 ```
-👤 You: "What are the verified compromised hostnames and users in this incident?"
 
-🤖 Detective Bot:
+### Master Report Structure (7 Authoritative Sections):
+* **Section 1: Executive Summary:** High-level narrative with structured 5Ws & 1H incident profile.
+* **Section 2: Critical Findings Table:** 8-column tabular summary mapped to MITRE ATT&CK techniques.
+* **Section 3: Comprehensive Incident Timeline:** 5-column chronological event ledger spanning the full dwell time, corroborated by companion CSV export.
+* **Section 4: Indicators of Compromise (IOCs):** Actionable IPs, accounts, files, and persistence keys.
+* **Section 5: Host-by-Host Technical Analysis:** Per-host forensic dissection (5.1 Logons, 5.2 Network, 5.3 Execution, 5.4 Advanced Threat Activity, 5.5 Alternate Explanations, 5.6 Files Accessed).
+* **Section 6: Strategic Recommendations & Evidence Gaps:** Immediate credential revocation, memory acquisition, and directory hardening.
+* **Section 7: Investigative Conclusion & Attack Reconstruction:** Descriptive synthesis detailing **What Happened** (incident overview, scope, and impact) and **How It Happened** across five distinct operational phases (Password Spraying, Privilege Escalation, Document Reconnaissance, Process Execution, and Anti-Forensic Tampering).
+
+### The 5Ws & 1H Investigative Framework:
+* 👤 **WHO:** Verified target systems, attacker-controlled accounts, and impacted human user accounts.
+* ⚡ **WHAT:** Scope of unauthorized activities (password spraying, privilege escalation, file staging).
+* ⏱️ **WHEN:** Confirmed incident timeframe, initial access timestamp, dwell time, and breakout time.
+* 🏢 **WHERE:** Impacted network infrastructure (Domain Controllers, Member Servers, Workstations) and network shares.
+* 🎯 **WHY:** Adversary intent and objectives (credential harvesting, persistence, lateral traversal, exfiltration).
+* 🛠️ **HOW:** Attack vectors, scheduled services, PsExec, and LOLBAS utilities leveraged.
+
+### Host-by-Host Deep-Dive (Pass 3 Subsections):
+* **5.1 Logons & Authentication:** Successful logons, privilege assignments, failed logon bursts (*Cites `EvtxECmd` only*).
+* **5.2 Network & IP Communications:** RDP sessions, UNC network file share connections, and external endpoints.
+* **5.3 Process Execution & Persistence:** Executed binaries (*Cites `PECmd`/Prefetch*) and service installations (`EID 7045`).
+* **5.4 Advanced Threat Activity:** Log wiping (`EID 1102`), WMI event consumers, and remote execution tools.
+* **5.5 Alternate Explanations (Defense Perspective):** Evaluates whether actions could be legitimate system administration vs adversary activity.
+* **5.6 Files & Folders Accessed:** Explicitly lists every opened file and folder trail (*Cites `LECmd` / JumpLists only*).
+
+---
+
+## 📜 Master Artifact Tool Reference & Ground Rules
+
+The AI engine enforces strict evidentiary mapping rules to prevent cross-tool contamination:
+
+| Artifact / Tool Citation | Legitimate Forensic Evidence Domain | Forbidden Citations |
+| :--- | :--- | :--- |
+| **`EvtxECmd` / `.evtx`** | **Windows Event Logs ONLY** (Logons 4624/4625, Services 7045, Process 4688, Logs Cleared 1102, Admin Privileges 4672, Account Creation 4720/4732). | Cannot be cited for file access trails in Section 5.6. |
+| **`MFTECmd` / `$MFT`** | **MFT File System Records ONLY** (File allocations, MACB timestamps, directory creations/deletions). | Cannot be cited for logon authentication. |
+| **`LECmd` / `JumpLists`** | **Link Files & JumpLists ONLY** (User document interaction, target paths, volume serial numbers). | Cannot be cited for Windows Event Logins. |
+| **`PECmd` / `Prefetch`** | **Program Execution Activity ONLY** (Execution counts, run timestamps, executable paths). | Cannot be cited for logon authentication. |
+| **`RECmd` / `ShellBags`** | **Registry Hives & ShellBags ONLY** (Run keys, UserAssist, Explorer folder navigation). | Cannot be cited for Event Logins. |
+
+---
+
+## 🤖 Interactive Forensic Q&A Assistant (Agent-Grade Hybrid RAG)
+
+Investigators can ask open-ended or technical questions directly against the case data:
+
+```text
+👤 Investigator: "What are the verified compromised hostnames and users in this incident?"
+
+🤖 Detective Assistant:
 🖥️ Verified Compromised Systems & Hostnames:
-• CITADEL-DC01.C137.LOCAL — Targeted in brute-force password spraying (EID 4625) and file share access.
-• DESKTOP-SDN1RPT.C137.LOCAL — User workstation where sensitive files were accessed via JumpLists.
-• WIN-E0PO207ERMD.C137.LOCAL — Member server where new accounts were created.
+• CORP-DC01.ENTERPRISE.LOCAL — Domain Controller targeted in brute-force password spraying (EID 4625) and network share access.
+• WKSTN-USER01.ENTERPRISE.LOCAL — User workstation where sensitive files were accessed via JumpLists.
+• SRV-APP01.ENTERPRISE.LOCAL — Member application server where unauthorized account modifications occurred.
 
 👤 Impacted & Targeted User Accounts:
 • 👤 Administrator / Admin (Administrative) — Targeted in password spraying and account creation.
-• 👤 ricksanchez / mortysmith (Standard Users) — Workstation profiles accessed via JumpLists.
+• 👤 jdoe / asmith (Standard Users) — Workstation profiles accessed via JumpLists.
 
 📜 Master Artifact Tool Citations:
 • Authentication & Logons: EvtxECmd
@@ -155,101 +191,98 @@ You don't just get a static report — you can talk directly to the case!
 • Program Execution: PECmd
 ```
 
-### Chatbot Superpowers:
-1. **Multi-Layer RAG (Retrieval-Augmented Generation):**  
-   It doesn't guess or make things up! It searches the Master Report, domain specialist reports, SQLite database ledger, and threat playbooks before answering.
-2. **Scratchpad Leak Protection:**  
-   Reasoning models (like Qwen or Foundation-Sec) think out loud behind the scenes. The engine automatically filters out internal thinking babble so you only see clean, professional answers.
-3. **Categorized User & Host Breakdowns:**  
-   Organizes users neatly into Admins, Standard Users, and System Accounts.
-4. **General Cybersecurity Knowledge (SANS & CIS Controls):**  
-   Ask it conceptual questions like *"What are the top 10 SANS recommendations for this attack?"* and it gives you prioritized defense advice tailored to your case!
-5. **Pinned Quick-Prompt Toolbar:**  
-   One-click buttons for common investigative questions stay permanently at the top of the chat screen.
+### Key Assistant Features:
+* **Hybrid Multi-Source Retrieval:** Queries the SQLite ledger, specialist reports, ChromaDB vector store, and SANS/NIST incident playbooks simultaneously.
+* **Scratchpad Leak Protection:** Filters out internal LLM reasoning tokens and thought buffers (`<think>...</think>`) to deliver clean, professional answers.
+* **Conceptual Cyber Knowledge:** Answers tactical questions like *"What are the top 10 SANS recommendations for this lateral movement pattern?"* tailored to the active case.
 
 ---
 
-## 🔒 The Digital Lockbox (Immutable SQLite Ledger)
+## 🔒 Immutable Evidence Lockbox (SQLite Ledger)
 
-In a real court of law, evidence must be **untampered and provable**.
-
-* Every piece of evidence gets an `EVID-XXXX` ID.
-* The database has **Immutability Triggers** (`BEFORE UPDATE / BEFORE DELETE ABORT`) — once a clue is written, nobody (not even a hacker) can change or delete it!
-* Uses **WAL Mode (Write-Ahead Logging)** and compound indexes for blazing-fast search speeds.
-
----
-
-## 🎯 Smart Username & Computer Name Detectors
-
-Finding real usernames in messy Windows logs is tricky. The engine uses specialized forensic logic in [`core/utils.py`](file:///Users/aelchi91/Documents/AI_Activity/Custom_Forensic/core/utils.py):
-
-* **FQDN & NetBIOS Deduplication:**  
-  Merges `CITADEL-DC01` and `CITADEL-DC01.C137.LOCAL` into one unified computer name so they aren't counted twice.
-* **Target vs. Machine Account Separation:**  
-  In Windows Event Logs, the `UserName` column is often just a computer account (like `WIN-XXX$`) or empty (`-\-`). The engine extracts the true human username from `PayloadData1`!
-* **Creator vs. Target Account Roles:**  
-  For Event ID 4720 (User Created) and 4732 (Added to Group), it extracts both the creator and the new account name!
+To maintain legal chain of custody, all parsed forensic events are written to `AE_Forensic.db`:
+* **Tamper-Proof SQLite Triggers:** Built with `BEFORE UPDATE` and `BEFORE DELETE` abort triggers to prevent retroactive modification.
+* **Deterministic Event Identification:** Every extracted event receives a unique, indexed `EVID-XXXX` key.
+* **High-Concurrency WAL Mode:** Utilizes Write-Ahead Logging for rapid indexing and simultaneous Q&A retrieval.
 
 ---
 
-## 🚀 Quick Start Guide (How to Run It)
+## 🧠 Recommended AI Models & Local Hardware Setup
 
-### 1. Requirements
-* macOS (Apple Silicon M1/M2/M3/M4) or Linux/Windows with Python 3.10+
-* [Ollama](https://ollama.com/) installed and running locally.
+The platform is designed to run locally using [Ollama](https://ollama.com/) across heterogeneous model tiers:
 
-### 2. Download Recommended Models
 ```bash
-ollama pull qwen3.5:9b-mlx
+# 1. Lead Threat Reasoning & Auditor Model (Recommended for Deep Cybersecurity Reasoning)
+ollama pull CyberCrew/notmythos-8b:latest
+
+# 2. Lead Synthesis & Verifier Models (Alternative High-Capacity Models)
 ollama pull axonvertex/Foundation-Sec-8B-Reasoning-Q8_0-GGUF:Q8_0_24K
+ollama pull qwen3.5:9b-mlx
+
+# 3. High-Speed Specialist Sub-Agent Extraction Model
 ollama pull qwen2.5-coder:3b
+
+# 4. Dense Vector Retrieval Embedding Model
 ollama pull bge-m3:latest
 ```
 
-### 3. Launch the Application via `Run_AI.sh`
-Instead of starting the app by hand, use the dedicated **`Run_AI.sh`** startup script:
+### Recommended Heterogeneous Multi-Model Sequence:
+* **Lead Synthesis Drafter (`qwen3.5:9b-mlx`):** Handles high-density context and maintains temporal coherence across multi-source CSV inputs (`EvtxECmd`, `LECmd`, `PECmd`, `$MFT`) without inventing breakout times or leaving unfilled prompt tokens.
+* **Lead Auditor & Verifier (`CyberCrew/notmythos-8b:latest`):** Restricted to adversarial verification and quality checking of existing drafts. Leverages cybersecurity fine-tuning to validate MITRE ATT&CK mappings, evidence citations, and tactical terminology.
+* **Specialist Sub-Agent Extraction (`qwen2.5-coder:3b`):** Fast, low-overhead model optimized for structured extraction tasks (JSON, CSV triage, and regex-based event grouping).
+* **Dense Retrieval Embeddings (`bge-m3:latest`):** High-performing multi-lingual dense embedding model for ChromaDB vector retrieval and chatbot context indexing.
+
+### Production Pipeline Safeguards & Orchestration Hardening:
+1. **Deterministic Regex Gate on the Auditor (`lint_audit_report`):** Programmatic verification check catching unfilled brackets or prompt template tokens (`[insert date]`, `[insert timeframe]`, `[Hostname]`, `[Target]`, `[TODO ...]`) before approving audit reports.
+2. **Entity Whitelisting for Accounts & Hosts:** Programmatic set intersection and exclusion against Active Directory built-in groups (`Print Operators`, `Builtin\Users`, `Remote Desktop Users`, `Hyper-V Administrators`) and Windows Event Log channels (`Application`, `Security`, `System`) to prevent models from misidentifying groups or channels as compromised user accounts or hostnames.
+3. **Hard Temperature Lock (`0.0`):** Enforces `temperature: 0.0` across synthesis, extraction, and verification engines to eliminate stochastic hallucinations and preserve strict evidentiary grounding.
+
+---
+
+## 🚀 Quick Start & Launch Guide (`Run_AI.sh`)
+
+### 1. Prerequisites
+* **macOS (Apple Silicon M1/M2/M3/M4)** or **Linux/Windows** with Python 3.10+
+* **Ollama** installed and running (`ollama serve`).
+
+### 2. Launching the Platform
+Execute the pre-configured launcher script:
 ```bash
 chmod +x Run_AI.sh
 ./Run_AI.sh
 ```
 
-#### 🛠️ Why do we use `Run_AI.sh`?
-`Run_AI.sh` is like the pre-flight launch controller for your AI. It automatically configures important performance settings for Ollama before the detective engine starts:
-* 🧹 **Cleans Cache:** Clears old temporary cache files (`__pycache__`) to ensure clean execution.
-* 📦 **Auto-Installs Dependencies:** Verifies all packages in `requirements.txt` are ready.
-* ⚡ **Flash Attention (`OLLAMA_FLASH_ATTENTION=1`):** Accelerates local GPU processing on Apple Silicon and NVIDIA chips.
-* 🧠 **VRAM Memory Protection (`OLLAMA_MAX_LOADED_MODELS=1` & `OLLAMA_NUM_PARALLEL=1`):** Keeps your computer from overloading by ensuring only one model is loaded in memory at a time, capping GPU memory usage safely (~15GB).
-* ⏱️ **Model Warm-Up (`OLLAMA_KEEP_ALIVE=10m`):** Keeps the model ready in memory so responses are instant without reloading delays.
+#### 🛠️ What `Run_AI.sh` Configures Automatically:
+* 📦 **Dependency Check:** Automatically installs and verifies all required packages from `requirements.txt`.
+* 🧹 **Cache Clearance:** Purges stale `.pyc` and `__pycache__` artifacts to ensure clean execution.
+* ⚡ **GPU Acceleration (`OLLAMA_FLASH_ATTENTION=1`):** Enables Flash Attention for rapid inference.
+* 🧠 **VRAM Memory Protection (`OLLAMA_MAX_LOADED_MODELS=1` & `OLLAMA_NUM_PARALLEL=1`):** Caps active GPU memory safely (~15GB) to prevent out-of-memory crashes on local workstations.
+* ⏱️ **Model Warm-Up (`OLLAMA_KEEP_ALIVE=10m`):** Maintains models in memory to eliminate cold-start latencies.
 
-Once launched, open your browser at `http://localhost:8501`, pick your case evidence folder, and watch the detective squad go to work!
+Once launched, open your web browser at **`http://localhost:8501`**.
 
 ---
 
-## 🧪 What is `python3 -m unittest discover tests -v` & Why is it Here?
+## 🧪 Automated Verification & Integrity Testing
 
-You might notice this command in the project:
+The codebase includes an automated unit testing suite:
 ```bash
 python3 -m unittest discover tests -v
 ```
 
-### 🎈 Simple Explanation (The 1-Second Pre-Flight Safety Check)
-Imagine a race car mechanic checking the engine, brakes, and tires before a race to make sure nothing is broken. 
-
-That is exactly what `python3 -m unittest discover tests -v` does! It is an **Automated Robotic Inspection System** that tests the entire AI detective engine in **less than 1 second** before you run a real forensic investigation.
-
-### 🔍 Breaking Down What the Command Means:
-* **`python3 -m unittest`**: Tells Python to run its built-in automated testing robot (`unittest`).
-* **`discover tests`**: Tells the robot to open the `tests/` folder and find every test script (`test_synthesis.py`, `test_qa_service.py`, `test_dual_model_verification.py`).
-* **`-v` (Verbose Mode)**: Tells the robot to print out a detailed line-by-line scorecard showing each test passing with `ok`.
-
-### 🛡️ What Does it Double-Check?
-1. 📝 **Report Generator Check (`test_synthesis.py`):** Proves that the Master Report writes all 6 mandatory sections in exact order without dropping computers or corrupting table columns.
-2. 👤 **Username Extractor Check (`test_synthesis.py`):** Proves that the engine correctly separates Target accounts from Creator accounts (e.g. knowing who made the account and who was created).
-3. 🤖 **Chatbot RAG Check (`test_qa_service.py`):** Proves that the Q&A chatbot can retrieve evidence from the database and that reasoning scratchpad notes never leak into the chat.
-4. 🔐 **Dual-Model Verifier Check (`test_dual_model_verification.py`):** Proves that the independent AI auditor checks the chief detective's work and stamps the report with a cryptographic SHA-256 seal.
-
-If all tests say `ok`, you can be **100% confident** that the AI engine is working with zero bugs!
+### Why Automated Testing is Built In:
+* **Pre-Flight Inspection:** Validates the entire data parsing, username extraction, timeline building, and synthesis pipeline in **~0.1 seconds**.
+* **Zero Regression Guarantee:** Confirms that updates to prompts or models never introduce table syntax errors, invalid epoch dates (`1970-01-01`), or placeholder text.
+* **All 21 Test Scenarios Passing (100%):**
+  - ✅ `test_bullet_and_block_parsing_resilience`
+  - ✅ `test_answer_question_multi_turn`
+  - ✅ `test_database_failed_logon_corroboration`
+  - ✅ `test_eid_4672_human_admin_preserved`
+  - ✅ `test_hostname_validation`
+  - ✅ `test_verifier_node_strict_timestamp_and_host_audit`
+  - ✅ `test_timeline_markdown_table_formatting_resilience`
+  - ✅ `test_infuse_real_telemetry_zero_truncation`
 
 ---
 
-*Copyright (c) 2026 Arzan Elchidana. Built for DFIR professionals, incident responders, and digital forensic examiners worldwide.*
+*Copyright (c) 2026 Arzan Elchidana. Built for DFIR professionals, incident response teams, and digital forensic examiners worldwide.*

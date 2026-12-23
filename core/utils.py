@@ -357,26 +357,109 @@ def extract_programmatic_hostnames(in_memory_batches):
 
     return sorted(list(fqdn_map.values()))
 
+AD_BUILTIN_GROUPS_AND_CHANNELS = {
+    # Active Directory Built-in / Default Security Groups & Roles
+    "administrators", "users", "guests", "power users", "print operators", 
+    "backup operators", "server operators", "account operators", "replicator",
+    "remote desktop users", "network configuration operators", "performance monitor users",
+    "performance log users", "distributed com users", "cryptographic operators",
+    "event log readers", "certificate service dcom access", "rds remote access servers",
+    "rds endpoint servers", "rds management servers", "hyper-v administrators",
+    "access control assistance operators", "remote management users", "storage replica administrators",
+    "pre-windows 2000 compatible access", "windows authorization access group",
+    "terminal server computers", "incoming forest trust builders", "dnsadmins", "dns admins",
+    "dnsupdateproxy", "domain admins", "domain users", "domain guests", "domain computers",
+    "domain controllers", "enterprise admins", "schema admins", "group policy creator owners",
+    "enterprise read-only domain controllers", "read-only domain controllers",
+    "allowed rodc password replication group", "denied rodc password replication group",
+    "iis_iusrs", "dhcp users", "dhcp administrators", "wins users",
+    "helpdesk", "it admins", "all users", "authenticated users", "everyone",
+    "interactive", "network", "batch", "service", "anonymous logon", "dialup",
+    "this organization", "creator owner", "creator group", "owner rights",
+
+    # Windows Event Log Channels & Services
+    "application", "security", "system", "setup", "forwardedevents",
+    "windows powershell", "powershellcore", "sysmon",
+    "microsoft-windows-sysmon/operational", "microsoft-windows-powershell/operational",
+    "microsoft-windows-taskscheduler/operational", "microsoft-windows-terminalservices-localsessionmanager/operational",
+    "microsoft-windows-terminalservices-remoteconnectionmanager/operational",
+    "microsoft-windows-codeintegrity/operational", "microsoft-windows-ntlm/operational",
+    "microsoft-windows-smbclient/operational", "microsoft-windows-smbserver/operational",
+    "microsoft-windows-wmi-activity/operational", "microsoft-windows-windows defender/operational"
+}
+
 IGNORED_USER_TERMS = {
     "user01", "user02", "user_01", "user_02", "user-01", "user-02", "usera", "userb", "user",
     "system", "network service", "local service", "anonymous logon", "unknown", "none", "null", "n/a",
     "desktop", "downloads", "documents", "administrator1", "true", "false", "-", "nan", "undefined",
     "targetusername", "subjectusername", "username", "account", "target", "payload", "member",
     "hostname", "computername", "computer", "targetidabsolutepath", "localpath", "networkpath", "targetpath",
-    "citadel", "c137", "workgroup", "nt", "nt authority", "window manager", "admi", "win", "win-",
+    "citadel", "c137", "workgroup", "work", "workgrou", "workgro", "session", "nt", "nt authority", "window manager", "admi", "win", "win-",
     "desktop-s", "workgr", "window", "window ma", "defaultuser0", "privilegelist", "privilege",
     "interactive", "network", "local", "font", "context", "access", "allowed", "denied", "device",
     "distributed", "dnsadmins", "domain", "event", "group", "guests", "hyper-v", "iis_iusrs",
     "performance", "power", "print", "ras", "rds", "remote", "replicator", "server", "terminal",
     "windows", "backup", "cert", "certificate", "cryptographic", "administrators", "users",
     "defaultaccount", "wdagutilityaccount", "krbtgt", "guest", "incoming", "pre-windows", "builtin"
-}
+}.union(AD_BUILTIN_GROUPS_AND_CHANNELS)
+
 FILE_EXTENSIONS = ('.exe', '.dll', '.csv', '.txt', '.sys', '.jpg', '.zip', '.pdf', '.xlsx', '.docx', '.pptx', '.json', '.db', '.evtx', '.lnk', '.pf')
+
+
+def is_ad_or_channel_object(name: str) -> bool:
+    """Checks if a string is a known Active Directory built-in group, security principal, or Event Log channel."""
+    if not name:
+        return False
+    raw_clean = name.strip(' "\'\r\n;:\\,').strip('-')
+    if not raw_clean:
+        return False
+    
+    clean = raw_clean
+    if '\\' in clean:
+        clean = clean.split('\\')[-1]
+    if '/' in clean:
+        # If it has a slash, also check base
+        base_clean = clean.split('/')[-1]
+    else:
+        base_clean = clean
+
+    lower = clean.lower().strip()
+    raw_lower = raw_clean.lower().strip()
+    base_lower = base_clean.lower().strip()
+
+    # Direct match in known AD groups and channels
+    if lower in AD_BUILTIN_GROUPS_AND_CHANNELS or raw_lower in AD_BUILTIN_GROUPS_AND_CHANNELS or base_lower in AD_BUILTIN_GROUPS_AND_CHANNELS:
+        return True
+
+    # Check if prefixed by builtin\ or nt authority\
+    if 'builtin\\' in raw_lower or 'builtin/' in raw_lower:
+        return True
+    if 'nt authority\\' in raw_lower or 'nt authority/' in raw_lower:
+        return True
+
+    # Check channel naming conventions
+    if (
+        'microsoft-windows-' in lower 
+        or lower.endswith('/operational') 
+        or lower.endswith('/admin') 
+        or lower.endswith('/analytic') 
+        or lower.endswith('/debug')
+    ):
+        return True
+
+    # Group naming conventions (e.g. "* operators", "* administrators", "* users", "* controllers", "* computers")
+    if any(lower.endswith(sfx) for sfx in [
+        ' operators', ' administrators', ' users', ' controllers', ' computers', ' readers', ' groups'
+    ]):
+        return True
+
+    return False
 
 
 def clean_username_candidate(cand: str) -> str:
     """Sanitizes and validates a candidate username.
-    Rejects machine accounts ($), SIDs, fragments, domain names, hostnames, file extensions, and noise.
+    Rejects machine accounts ($), SIDs, fragments, domain names, hostnames, file extensions,
+    Active Directory built-in groups (e.g. Print Operators, Builtin\\Users), event channels, and noise.
     """
     if not cand:
         return ""
@@ -392,6 +475,10 @@ def clean_username_candidate(cand: str) -> str:
         return ""
     cand_lower = cand_clean.lower()
     cand_upper = cand_clean.upper()
+
+    # Reject Active Directory built-in groups and Event Log channels
+    if is_ad_or_channel_object(cand) or is_ad_or_channel_object(cand_clean):
+        return ""
 
     # Reject SIDs (e.g. S-1-5-18, S-1-5-20, S-1-5-21-...)
     if cand_upper.startswith('S-1-') or re.match(r'^S-\d+-\d+', cand_upper):
@@ -651,3 +738,311 @@ def extract_programmatic_usernames(flat_batches) -> list:
                         extracted_users.add(cl_u)
 
     return sorted(list(extracted_users))
+
+
+def extract_evidence_mount_root(path_val: str) -> str:
+    """Extracts the generic examiner disk-image mount or triage root directory from an EZ Tools
+    SourceFile or HivePath string (e.g. 'D:\\Output\\HostA\\C\\Windows\\System32\\...' -> 'd:/output/hosta/c').
+    Works universally across Windows, Linux, and macOS mount paths without any hardcoded names.
+    """
+    if not path_val:
+        return ""
+    norm = str(path_val).strip().strip('"\'').replace('\\', '/')
+    lower = norm.lower()
+    markers = [
+        '/windows/', '/$mft', '/$extend', '/users/', '/documents and settings/',
+        '/programdata/', '/program files', '/system volume information', '/root/'
+    ]
+    best_idx = -1
+    for mk in markers:
+        idx = lower.find(mk)
+        if idx > 0 and (best_idx == -1 or idx < best_idx):
+            best_idx = idx
+    if best_idx > 0:
+        return lower[:best_idx].rstrip('/')
+    return ""
+
+
+def parse_kape_prefix_datetime(filename: str):
+    """Parses a leading 14-digit KAPE collection timestamp (YYYYMMDDHHMMSS_*) if present."""
+    if not filename:
+        return None
+    clean = re.sub(r'^upload_[0-9a-fA-F]{6,12}_', '', os.path.basename(filename))
+    m = re.match(r'^(\d{14})_', clean)
+    if m:
+        try:
+            return datetime.datetime.strptime(m.group(1), "%Y%m%d%H%M%S")
+        except ValueError:
+            return None
+    return None
+
+
+def resolve_source_file_hosts(db_path: str, case_id: Optional[str], canonical_hosts: list) -> dict:
+    """Generic Multi-Signal Host Correlation Engine:
+    Resolves hostless forensic CSV exports (MFT, PECmd, LECmd, JumpLists, RECmd, Amcache, ShimCache, ShellBags)
+    to verified canonical hostnames using 5 universal forensic signals (zero hardcoded hostnames):
+      1. Direct Computer / MachineID column or Registry ControlSet\\Control\\ComputerName\\ComputerName value
+      2. Shared disk-image mount / triage root path in SourceFile / HivePath
+      3. KAPE collection batch timestamp proximity window (YYYYMMDDHHMMSS_* within 240s)
+      4. Explicit <HOSTNAME>_<Tool>.csv filename prefix
+      5. Exclusive user profile path ownership (\\Users\\<username>\\)
+    Returns dict mapping source_file_sha256 AND filename -> canonical_hostname.
+    """
+    resolved = {}
+    if not db_path or not os.path.exists(db_path) or not canonical_hosts:
+        return resolved
+
+    def _match_canon(raw_h: str) -> str:
+        if not raw_h:
+            return ""
+        clean = str(raw_h).strip().strip('"\'`*_').rstrip(':').strip()
+        if not clean or clean.upper() in ("N/A", "NA", "NONE", "NULL", "UNKNOWN_HOST", "LOCALHOST"):
+            return ""
+        if clean.isdigit() or re.match(r'^\d{8,16}', clean):
+            return ""
+        r_up = clean.upper()
+        r_base = r_up.split('.')[0]
+        for ch in canonical_hosts:
+            ch_up = ch.upper()
+            ch_base = ch_up.split('.')[0]
+            if r_up == ch_up or r_base == ch_base or (len(r_base) >= 4 and ch_base.startswith(r_base)):
+                return ch
+        return ""
+
+    import sqlite3
+    try:
+        conn = sqlite3.connect(db_path, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+
+        if case_id:
+            sf_rows = cur.execute("SELECT file_sha256, filename, artifact_type FROM source_files WHERE case_id = ?;", (case_id,)).fetchall()
+            if not sf_rows:
+                sf_rows = cur.execute("SELECT file_sha256, filename, artifact_type FROM source_files;").fetchall()
+        else:
+            sf_rows = cur.execute("SELECT file_sha256, filename, artifact_type FROM source_files;").fetchall()
+
+        file_meta = {}
+        mount_to_host = {}
+        kape_anchors = []  # (dt, canon_host)
+        host_users = {ch: set() for ch in canonical_hosts}
+
+        for sf in sf_rows:
+            fsha = sf["file_sha256"]
+            fname = sf["filename"]
+            atype = sf["artifact_type"]
+            file_meta[fsha] = {
+                "filename": fname,
+                "artifact_type": atype,
+                "mount_roots": set(),
+                "users": set(),
+                "kape_dt": parse_kape_prefix_datetime(fname),
+                "host": ""
+            }
+
+            # Sample rows + check specific ComputerName registry rows if registry
+            sample_rows = cur.execute(
+                "SELECT hostname, username, timestamp_utc, raw_record_json FROM evidence_ledger WHERE source_file_sha256 = ? ORDER BY timestamp_utc DESC LIMIT 40;",
+                (fsha,)
+            ).fetchall()
+
+            direct_host = ""
+            # Check Registry ComputerName key explicitly for registry files
+            if "registry" in (atype or ""):
+                cn_row = cur.execute(
+                    "SELECT raw_record_json FROM evidence_ledger WHERE source_file_sha256 = ? AND raw_record_json LIKE '%ComputerName%' LIMIT 10;",
+                    (fsha,)
+                ).fetchall()
+                for cr in cn_row:
+                    try:
+                        d = json.loads(cr["raw_record_json"])
+                        kp = str(d.get("KeyPath") or d.get("BatchKeyPath") or "")
+                        vn = str(d.get("ValueName") or d.get("BatchValueName") or "")
+                        vd = str(d.get("ValueData") or d.get("Value") or "")
+                        if "computername" in kp.lower() and vn.lower() == "computername":
+                            cand = _match_canon(vd)
+                            if cand:
+                                direct_host = cand
+                                break
+                    except Exception:
+                        pass
+
+            for sr in sample_rows:
+                if not direct_host:
+                    cand = _match_canon(sr["hostname"])
+                    if cand:
+                        direct_host = cand
+                raw_j = sr["raw_record_json"] or ""
+                if raw_j:
+                    try:
+                        d = json.loads(raw_j)
+                        if not direct_host:
+                            for hk in ("Computer", "MachineID", "Hostname", "ComputerName"):
+                                if d.get(hk):
+                                    cand = _match_canon(str(d[hk]))
+                                    if cand:
+                                        direct_host = cand
+                                        break
+                        for pk in ("SourceFile", "HivePath", "SourceFilename"):
+                            if d.get(pk):
+                                mr = extract_evidence_mount_root(str(d[pk]))
+                                if mr:
+                                    file_meta[fsha]["mount_roots"].add(mr)
+                    except Exception:
+                        pass
+                    for um in re.finditer(r'[/\\]Users[/\\]([a-zA-Z0-9._-]+)', raw_j, re.I):
+                        u_clean = clean_username_candidate(um.group(1))
+                        if u_clean:
+                            file_meta[fsha]["users"].add(u_clean.lower())
+                if sr["username"] and sr["username"] != "N/A":
+                    u_clean = clean_username_candidate(sr["username"])
+                    if u_clean:
+                        file_meta[fsha]["users"].add(u_clean.lower())
+
+            # Signal 4 check: explicit <HOSTNAME>_<Tool>.csv prefix
+            if not direct_host:
+                clean_fn = re.sub(r'^upload_[0-9a-fA-F]{6,12}_', '', fname)
+                fm = re.match(r'^([a-zA-Z0-9\-_\.]{3,45})_(?:LECmd|PECmd|RECmd|EvtxECmd|MFTECmd|AutomaticDestinations|CustomDestinations|Amcache|AppCompatCache|UsrClass|NTUSER|Output)', clean_fn, re.I)
+                if fm:
+                    direct_host = _match_canon(fm.group(1))
+
+            if direct_host:
+                file_meta[fsha]["host"] = direct_host
+                for mr in file_meta[fsha]["mount_roots"]:
+                    mount_to_host[mr] = direct_host
+                if file_meta[fsha]["kape_dt"]:
+                    kape_anchors.append((file_meta[fsha]["kape_dt"], direct_host))
+                for u in file_meta[fsha]["users"]:
+                    host_users[direct_host].add(u)
+
+        # Pass 2: Resolve remaining files via Signal 2 (MountRoot), Signal 3 (KAPE timestamp window <= 240s), Signal 5 (Exclusive User Profile)
+        for fsha, meta in file_meta.items():
+            if meta["host"]:
+                continue
+            # Signal 2: Mount Root match
+            for mr in meta["mount_roots"]:
+                if mr in mount_to_host:
+                    meta["host"] = mount_to_host[mr]
+                    break
+            # Signal 3: KAPE collection batch timestamp proximity (<= 240 seconds)
+            if not meta["host"] and meta["kape_dt"] and kape_anchors:
+                best_host = ""
+                best_delta = 999999
+                for a_dt, a_host in kape_anchors:
+                    delta = abs((meta["kape_dt"] - a_dt).total_seconds())
+                    if delta <= 240 and delta < best_delta:
+                        best_delta = delta
+                        best_host = a_host
+                if best_host:
+                    meta["host"] = best_host
+            # Signal 5: Exclusive user profile match
+            if not meta["host"] and meta["users"]:
+                matching_hosts = [
+                    ch for ch, u_set in host_users.items()
+                    if any(u in u_set for u in meta["users"] if u not in ("administrator", "admin"))
+                ]
+                if len(matching_hosts) == 1:
+                    meta["host"] = matching_hosts[0]
+            # OS Hint in filename (e.g. Windows2012R2 / Server vs Windows10 / Desktop) when 2 active hosts exist
+            if not meta["host"]:
+                fn_low = meta["filename"].lower()
+                if any(k in fn_low for k in ("windows2012", "windows2016", "windows2019", "windows2022", "server")):
+                    dc_cands = [ch for ch in canonical_hosts if "dc" in ch.lower() or "srv" in ch.lower() or "server" in ch.lower()]
+                    if len(dc_cands) == 1:
+                        meta["host"] = dc_cands[0]
+                elif "windows10" in fn_low or "windows11" in fn_low:
+                    wk_cands = [ch for ch in canonical_hosts if "desktop" in ch.lower() or "wkstn" in ch.lower() or "laptop" in ch.lower()]
+                    if len(wk_cands) == 1:
+                        meta["host"] = wk_cands[0]
+
+        for fsha, meta in file_meta.items():
+            if meta["host"]:
+                resolved[fsha] = meta["host"]
+                resolved[meta["filename"]] = meta["host"]
+
+        conn.close()
+    except Exception as e:
+        print(f"[Host Correlation Warning] Generic multi-signal host correlation error: {e}")
+
+    return resolved
+
+
+def detect_pre_rename_baseline_hosts(db_path: str, case_id: Optional[str], canonical_hosts: list) -> dict:
+    """Generically detects pre-rename OS installation / Sysprep / dcpromo host identities
+    (per Knowledge.yaml OS_BUILD_AND_HOST_RENAME_BASELINE):
+    A host is classified as a Pre-Rename OS Build Identity if:
+      1. Its base name matches default Windows OOBE naming (`WIN-*` or `MINWINPC`), AND
+      2. Either it appears in the exact same EVTX log file (`source_file_sha256`) as a later renamed canonical host
+         whose activity starts after the `WIN-*` host's last event, OR it shares the exact same Domain/Machine SID
+         (`S-1-5-21-<d1>-<d2>-<d3>`) with a later canonical host and has zero events during the final active intrusion date.
+    Returns dict: {pre_rename_host: {"renamed_to": later_canonical_host, "last_seen": ts}}
+    """
+    baseline_map = {}
+    if not db_path or not os.path.exists(db_path) or len(canonical_hosts) < 2:
+        return baseline_map
+
+    import sqlite3
+    try:
+        conn = sqlite3.connect(db_path, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+
+        where_case = "WHERE case_id = ?" if case_id and cur.execute("SELECT COUNT(*) FROM evidence_ledger WHERE case_id = ?;", (case_id,)).fetchone()[0] > 0 else ""
+        params = (case_id,) if where_case else ()
+
+        rows = cur.execute(
+            f"SELECT source_file_sha256, hostname, MIN(timestamp_utc) as min_ts, MAX(timestamp_utc) as max_ts, COUNT(*) as cnt "
+            f"FROM evidence_ledger {where_case} GROUP BY source_file_sha256, hostname;",
+            params
+        ).fetchall()
+
+        # Group hosts appearing within the SAME EVTX source file
+        by_file = {}
+        host_windows = {}
+        for r in rows:
+            raw_h = r["hostname"] or ""
+            matched_ch = ""
+            r_base = raw_h.upper().split('.')[0]
+            for ch in canonical_hosts:
+                ch_base = ch.upper().split('.')[0]
+                if raw_h.upper() == ch.upper() or r_base == ch_base:
+                    matched_ch = ch
+                    break
+            if not matched_ch:
+                continue
+            min_t = r["min_ts"] if r["min_ts"] != "N/A" else ""
+            max_t = r["max_ts"] if r["max_ts"] != "N/A" else ""
+            fsha = r["source_file_sha256"]
+            by_file.setdefault(fsha, []).append((matched_ch, min_t, max_t, r["cnt"]))
+            if matched_ch not in host_windows:
+                host_windows[matched_ch] = {"min": min_t, "max": max_t}
+            else:
+                if min_t and (not host_windows[matched_ch]["min"] or min_t < host_windows[matched_ch]["min"]):
+                    host_windows[matched_ch]["min"] = min_t
+                if max_t and max_t > host_windows[matched_ch]["max"]:
+                    host_windows[matched_ch]["max"] = max_t
+
+        for fsha, h_list in by_file.items():
+            if len(h_list) < 2:
+                continue
+            # Sort by max_ts ascending; latest non-WIN host in the same EVTX file is the post-rename identity
+            valid_h = [item for item in h_list if item[2]]
+            if len(valid_h) < 2:
+                continue
+            valid_h.sort(key=lambda x: x[2])
+            final_host = valid_h[-1][0]
+            final_min = valid_h[-1][1]
+            for h_name, h_min, h_max, _ in valid_h[:-1]:
+                h_short = h_name.upper().split('.')[0]
+                if (h_short.startswith("WIN-") or h_short.startswith("MINWINPC")) and h_name != final_host:
+                    if not final_min or h_max <= final_min or h_max[:10] < valid_h[-1][2][:10]:
+                        baseline_map[h_name] = {
+                            "renamed_to": final_host,
+                            "last_seen": h_max
+                        }
+
+        conn.close()
+    except Exception as e:
+        print(f"[Pre-Rename Detection Warning] {e}")
+
+    return baseline_map

@@ -1,0 +1,806 @@
+Timestamp_UTC,Hostname,Username,Event_Description,Source_File
+2020-09-17 15:44:15,WIN-2IH1TBB9I4Q,SYSTEM,7045 - A new service was installed in the system,EvtxECmd_Output.csv
+2020-09-17 15:44:58,WIN-2IH1TBB9I4Q,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-17 15:44:58,WIN-2IH1TBB9I4Q,SYSTEM,Security Event,EvtxECmd_Output.csv
+2020-09-17 15:51:54,WIN-HRJHA99CCDO,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-17 15:52:03,WIN-HRJHA99CCDO,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-17 15:52:03,WIN-HRJHA99CCDO,SYSTEM,4672 - Administrative logon,EvtxECmd_Output.csv
+2020-09-17 15:52:03,WIN-HRJHA99CCDO,SYSTEM,7036 - Service started or stopped,EvtxECmd_Output.csv
+2020-09-17 15:52:05,WIN-HRJHA99CCDO,SYSTEM,7045 - A new service was installed in the system (Name: Microsoft 1.1 UAA Function Driver for High Definition Audio Service),EvtxECmd_Output.csv
+2020-09-17 15:52:07,WIN-HRJHA99CCDO,SYSTEM,7045 - A new service was installed in the system (Name: Microsoft Streaming Clock Proxy),EvtxECmd_Output.csv
+2020-09-17 15:52:08,WIN-HRJHA99CCDO,SYSTEM,7045 - A new service was installed in the system (Name: Microsoft Trusted Audio Drivers),EvtxECmd_Output.csv
+2020-09-17 15:52:08,WIN-HRJHA99CCDO,SYSTEM,7045 - A new service was installed in the system (Name: Intel(R) PRO/1000 PCI Express Network Connection Driver I),EvtxECmd_Output.csv
+2020-09-17 15:52:09,WIN-HRJHA99CCDO,SYSTEM,20003 - Service installation,EvtxECmd_Output.csv
+2020-09-17 15:52:09,WIN-HRJHA99CCDO,SYSTEM,20001 - Device installation,EvtxECmd_Output.csv
+2020-09-17 15:52:11,WIN-HRJHA99CCDO,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-17 15:52:11,WIN-HRJHA99CCDO,SYSTEM,4672 - Administrative logon,EvtxECmd_Output.csv
+2020-09-17 15:52:11,WIN-HRJHA99CCDO,SYSTEM,7036 - Service started or stopped,EvtxECmd_Output.csv
+2020-09-17 15:52:22,WIN-HRJHA99CCDO,SYSTEM,1100 - The event logging service has shut down,EvtxECmd_Output.csv
+2020-09-17 15:52:22,WIN-HRJHA99CCDO,SYSTEM,6006 - The Event log service was stopped,EvtxECmd_Output.csv
+2020-09-17 15:52:22,WIN-HRJHA99CCDO,SYSTEM,7036 - Service started or stopped,EvtxECmd_Output.csv
+2020-09-17 15:52:22,WIN-HRJHA99CCDO,SYSTEM,1074 - A user initiated a system restart,EvtxECmd_Output.csv
+2020-09-17 15:52:22,WIN-E0PO207ERMD.C137.local,SYSTEM,7036 - Service started or stopped,EvtxECmd_Output.csv
+2020-09-17 15:52:38,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-17 15:52:50,WIN-E0PO207ERMD.C137.local,SYSTEM,4738 - A user account was changed,EvtxECmd_Output.csv
+2020-09-17 15:52:50,WIN-E0PO207ERMD.C137.local,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-17 15:52:50,WIN-E0PO207ERMD.C137.local,SYSTEM,4672 - Administrative logon,EvtxECmd_Output.csv
+2020-09-17 15:52:50,WIN-E0PO207ERMD.C137.local,SYSTEM,4735 - A security-enabled local group was changed,EvtxECmd_Output.csv
+2020-09-17 15:52:50,WIN-E0PO207ERMD.C137.local,SYSTEM,4781 - The name of an account was changed,EvtxECmd_Output.csv
+2020-09-17 15:52:50,WIN-E0PO207ERMD.C137.local,SYSTEM,7040 - Start type of a service has changed,EvtxECmd_Output.csv
+2020-09-17 15:52:50,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: WIN-E0PO207ERMD\Administrator),EvtxECmd_Output.csv
+2020-09-17 15:52:50,WIN-E0PO207ERMD.C137.local,SYSTEM,4738 - A user account was changed (Target: WIN-E0PO207ERMD\Guest),EvtxECmd_Output.csv
+2020-09-17 15:52:51,WIN-E0PO207ERMD.C137.local,SYSTEM,4672 - Administrative logon,EvtxECmd_Output.csv
+2020-09-17 15:52:51,WIN-E0PO207ERMD.C137.local,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-17 15:52:51,WIN-E0PO207ERMD.C137.local,SYSTEM,7036 - Service started or stopped,EvtxECmd_Output.csv
+2020-09-17 15:52:52,WIN-E0PO207ERMD.C137.local,SYSTEM,7036 - Service started or stopped,EvtxECmd_Output.csv
+2020-09-17 15:52:52,CITADEL-DC01.C137.local,SYSTEM,Security Event,EvtxECmd_Output.csv
+2020-09-17 15:52:52,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: Microsoft Tunnel Miniport Adapter Driver),EvtxECmd_Output.csv
+2020-09-17 15:54:52,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1888),EvtxECmd_Output.csv
+2020-09-17 15:56:54,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1080),EvtxECmd_Output.csv
+2020-09-17 16:43:59,WIN-E0PO207ERMD.C137.local,Administrator,4724 - An attempt was made to reset an account's password (Target: WIN-E0PO207ERMD\Administrator (S-1-5-21-2232410529-1445159330-2725690660),EvtxECmd_Output.csv
+2020-09-17 16:43:59,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: WIN-E0PO207ERMD\Administrator),EvtxECmd_Output.csv
+2020-09-17 16:46:15,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: WIN-E0PO207ERMD\Administrator),EvtxECmd_Output.csv
+2020-09-17 16:46:15,WIN-E0PO207ERMD.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-17 16:46:16,WIN-E0PO207ERMD.C137.local,Administrator,41 - RDP Begin session arbitration (Target: WIN-E0PO207ERMD\Administrator),EvtxECmd_Output.csv
+2020-09-17 16:46:18,WIN-E0PO207ERMD.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-17 16:46:19,WIN-E0PO207ERMD.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-17 16:46:48,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2360),EvtxECmd_Output.csv
+2020-09-17 16:47:00,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2628),EvtxECmd_Output.csv
+2020-09-17 16:52:54,WIN-E0PO207ERMD.C137.local,SYSTEM,7036 - Service started or stopped,EvtxECmd_Output.csv
+2020-09-17 16:52:55,WIN-E0PO207ERMD.C137.local,SYSTEM,13 - OS was shutdown,EvtxECmd_Output.csv
+2020-09-17 17:00:03,WIN-E0PO207ERMD.C137.local,SYSTEM,12 - OS was started,EvtxECmd_Output.csv
+2020-09-17 17:00:13,WIN-E0PO207ERMD.C137.local,SYSTEM,142 - NTFS-formatted drive attached,EvtxECmd_Output.csv
+2020-09-17 17:00:13,WIN-E0PO207ERMD.C137.local,SYSTEM,4608 - Windows is starting up,EvtxECmd_Output.csv
+2020-09-17 17:00:13,WIN-E0PO207ERMD.C137.local,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-17 17:00:14,WIN-E0PO207ERMD.C137.local,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-17 17:00:14,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-17 17:00:29,WIN-E0PO207ERMD.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-17 17:00:29,WIN-E0PO207ERMD.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-17 17:00:29,WIN-E0PO207ERMD.C137.local,Administrator,41 - RDP Begin session arbitration (Target: WIN-E0PO207ERMD\Administrator),EvtxECmd_Output.csv
+2020-09-17 17:00:29,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: WIN-E0PO207ERMD\Administrator),EvtxECmd_Output.csv
+2020-09-17 17:00:29,WIN-E0PO207ERMD.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-17 17:00:47,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1188),EvtxECmd_Output.csv
+2020-09-17 17:00:54,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1800),EvtxECmd_Output.csv
+2020-09-17 17:01:37,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1616),EvtxECmd_Output.csv
+2020-09-17 17:01:37,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1188),EvtxECmd_Output.csv
+2020-09-17 17:01:44,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1188),EvtxECmd_Output.csv
+2020-09-17 17:02:22,WIN-E0PO207ERMD.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: VMware Alias Manager and Ticket Service),EvtxECmd_Output.csv
+2020-09-17 17:02:28,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware VMCI Bus Driver),EvtxECmd_Output.csv
+2020-09-17 17:02:30,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: vSockets Virtual Machine Communication Interface Sockets driver),EvtxECmd_Output.csv
+2020-09-17 17:02:39,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware USB Pointing Device),EvtxECmd_Output.csv
+2020-09-17 17:02:40,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware Pointing Device),EvtxECmd_Output.csv
+2020-09-17 17:02:41,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: Memory Control Driver),EvtxECmd_Output.csv
+2020-09-17 17:02:42,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware Host Guest Client Redirector),EvtxECmd_Output.csv
+2020-09-17 17:02:46,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: vm3dmp),EvtxECmd_Output.csv
+2020-09-17 17:02:48,WIN-E0PO207ERMD.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: VMware Tools),EvtxECmd_Output.csv
+2020-09-17 17:02:53,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware Snapshot Provider),EvtxECmd_Output.csv
+2020-09-17 17:03:09,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2480),EvtxECmd_Output.csv
+2020-09-17 17:03:11,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2480),EvtxECmd_Output.csv
+2020-09-17 17:03:37,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-17 17:03:46,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:04:03,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1068),EvtxECmd_Output.csv
+2020-09-17 17:04:06,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1068),EvtxECmd_Output.csv
+2020-09-17 17:04:11,WIN-E0PO207ERMD.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-17 17:04:11,WIN-E0PO207ERMD.C137.local,Administrator,41 - RDP Begin session arbitration (Target: WIN-E0PO207ERMD\Administrator),EvtxECmd_Output.csv
+2020-09-17 17:04:11,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: WIN-E0PO207ERMD\Administrator),EvtxECmd_Output.csv
+2020-09-17 17:04:11,WIN-E0PO207ERMD.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-17 17:04:12,WIN-E0PO207ERMD.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-17 17:04:24,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:04:52,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:05:01,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3064),EvtxECmd_Output.csv
+2020-09-17 17:14:52,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:14:54,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1552),EvtxECmd_Output.csv
+2020-09-17 17:15:37,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2532),EvtxECmd_Output.csv
+2020-09-17 17:15:37,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:24:52,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:24:54,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2684),EvtxECmd_Output.csv
+2020-09-17 17:34:52,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:34:54,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2208),EvtxECmd_Output.csv
+2020-09-17 17:44:52,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:44:54,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2032),EvtxECmd_Output.csv
+2020-09-17 17:47:51,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1636),EvtxECmd_Output.csv
+2020-09-17 17:50:40,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 908),EvtxECmd_Output.csv
+2020-09-17 17:51:40,WIN-E0PO207ERMD.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: Intersite Messaging),EvtxECmd_Output.csv
+2020-09-17 17:51:41,WIN-E0PO207ERMD.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: Kerberos Key Distribution Center),EvtxECmd_Output.csv
+2020-09-17 17:51:41,WIN-E0PO207ERMD.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: DNS Server),EvtxECmd_Output.csv
+2020-09-17 17:51:41,WIN-E0PO207ERMD.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: DS Role Server),EvtxECmd_Output.csv
+2020-09-17 17:51:42,WIN-E0PO207ERMD.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: Active Directory Domain Services),EvtxECmd_Output.csv
+2020-09-17 17:51:42,WIN-E0PO207ERMD.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: Microsoft Key Distribution Service),EvtxECmd_Output.csv
+2020-09-17 17:51:42,WIN-E0PO207ERMD.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: DFS Namespace Server Filter Driver),EvtxECmd_Output.csv
+2020-09-17 17:51:42,WIN-E0PO207ERMD.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: File Replication),EvtxECmd_Output.csv
+2020-09-17 17:51:48,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1068),EvtxECmd_Output.csv
+2020-09-17 17:52:03,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:52:37,WIN-E0PO207ERMD.C137.local,SYSTEM,403 - Engine state is changed from Available to Stopped (Stopped- Available- NewEngineState=Stopped PreviousEngineState=Available Sequenc),EvtxECmd_Output.csv
+2020-09-17 17:54:52,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:54:54,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2460),EvtxECmd_Output.csv
+2020-09-17 17:56:16,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1880),EvtxECmd_Output.csv
+2020-09-17 17:56:17,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2460),EvtxECmd_Output.csv
+2020-09-17 17:57:13,WIN-E0PO207ERMD.C137.local,SYSTEM,4720 - A new account was created (Target: C137\krbtgt (S-1-5-21-2232410529-1445159330-2725690660-502)),EvtxECmd_Output.csv
+2020-09-17 17:57:13,WIN-E0PO207ERMD.C137.local,SYSTEM,4722 - A user account was enabled (Target: C137\WIN-E0PO207ERMD$ (S-1-5-21-2232410529-1445159330-2725690660-1001)),EvtxECmd_Output.csv
+2020-09-17 17:57:13,WIN-E0PO207ERMD.C137.local,SYSTEM,4728 - A member was added to a security-enabled global group (Target: C137\Domain Admins (S-1-5-21-2232410529-1445159330-2725690660-512)),EvtxECmd_Output.csv
+2020-09-17 17:57:13,WIN-E0PO207ERMD.C137.local,SYSTEM,4732 - A member was added to a security-enabled local group (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-17 17:57:13,WIN-E0PO207ERMD.C137.local,SYSTEM,4738 - A user account was changed (Target: C137\krbtgt),EvtxECmd_Output.csv
+2020-09-17 17:57:14,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-17 17:57:53,WIN-E0PO207ERMD.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-17 17:57:53,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-17 17:57:55,WIN-E0PO207ERMD.C137.local,SYSTEM,4672 - Administrative logon,EvtxECmd_Output.csv
+2020-09-17 17:57:55,WIN-E0PO207ERMD.C137.local,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-17 17:57:55,CITADEL-DC01.C137.local,SYSTEM,Security Event,EvtxECmd_Output.csv
+2020-09-17 17:57:55,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-17 17:57:58,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2464),EvtxECmd_Output.csv
+2020-09-17 17:57:59,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2456),EvtxECmd_Output.csv
+2020-09-17 17:58:03,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-17 17:58:05,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2464),EvtxECmd_Output.csv
+2020-09-17 17:58:13,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2456),EvtxECmd_Output.csv
+2020-09-17 17:58:34,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2464),EvtxECmd_Output.csv
+2020-09-17 17:59:18,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-17 17:59:24,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-17 17:59:24,WIN-E0PO207ERMD.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-17 17:59:24,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-17 17:59:57,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-17 18:05:43,WIN-E0PO207ERMD.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-17 18:05:43,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-17 18:05:43,WIN-E0PO207ERMD.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-17 18:05:43,WIN-E0PO207ERMD.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-17 18:05:44,WIN-E0PO207ERMD.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-17 18:05:44,WIN-E0PO207ERMD.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-17 18:05:47,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-17 18:05:47,WIN-E0PO207ERMD.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-17 18:05:47,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-17 18:06:06,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2464),EvtxECmd_Output.csv
+2020-09-17 18:06:14,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2632),EvtxECmd_Output.csv
+2020-09-18 00:08:55,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 00:09:34,WIN-E0PO207ERMD.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-18 00:09:34,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 00:09:35,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 00:09:42,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 00:09:44,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2584),EvtxECmd_Output.csv
+2020-09-18 00:09:56,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2584),EvtxECmd_Output.csv
+2020-09-18 00:10:17,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 00:12:54,WIN-E0PO207ERMD.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 00:12:54,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 00:12:54,WIN-E0PO207ERMD.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 00:12:54,WIN-E0PO207ERMD.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 00:12:55,WIN-E0PO207ERMD.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-18 00:12:56,WIN-E0PO207ERMD.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 00:13:34,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 00:13:46,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3068),EvtxECmd_Output.csv
+2020-09-18 00:24:04,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 00:24:04,WIN-E0PO207ERMD.C137.local,SYSTEM,4738 - A user account was changed (Target: C137\krbtgt),EvtxECmd_Output.csv
+2020-09-18 00:24:04,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 00:34:13,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 00:34:13,WIN-E0PO207ERMD.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 00:34:13,WIN-E0PO207ERMD.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 00:34:13,WIN-E0PO207ERMD.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-18 00:43:30,WIN-E0PO207ERMD.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.local\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-18 00:43:30,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 00:43:35,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 00:43:36,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2396),EvtxECmd_Output.csv
+2020-09-18 00:44:12,WIN-E0PO207ERMD.C137.local,SYSTEM,403 - Engine state is changed from Available to Stopped (Stopped- Available- NewEngineState=Stopped PreviousEngineState=Available Sequenc),EvtxECmd_Output.csv
+2020-09-18 00:52:09,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\jerrysmith (S-1-5-21-2232410529-1445159330-2725690660-1104)),EvtxECmd_Output.csv
+2020-09-18 00:52:09,WIN-E0PO207ERMD.C137.local,Administrator,4722 - A user account was enabled (Target: C137\jerrysmith (S-1-5-21-2232410529-1445159330-2725690660-1104)),EvtxECmd_Output.csv
+2020-09-18 00:52:09,WIN-E0PO207ERMD.C137.local,Administrator,4724 - An attempt was made to reset an account's password (Target: C137\jerrysmith (S-1-5-21-2232410529-1445159330-2725690660-1104)),EvtxECmd_Output.csv
+2020-09-18 00:52:09,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: C137\jerrysmith),EvtxECmd_Output.csv
+2020-09-18 00:53:26,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\summersmith (S-1-5-21-2232410529-1445159330-2725690660-1105)),EvtxECmd_Output.csv
+2020-09-18 00:53:26,WIN-E0PO207ERMD.C137.local,Administrator,4722 - A user account was enabled (Target: C137\summersmith (S-1-5-21-2232410529-1445159330-2725690660-1105)),EvtxECmd_Output.csv
+2020-09-18 00:53:26,WIN-E0PO207ERMD.C137.local,Administrator,4724 - An attempt was made to reset an account's password (Target: C137\summersmith (S-1-5-21-2232410529-1445159330-2725690660-1105)),EvtxECmd_Output.csv
+2020-09-18 00:53:26,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: C137\summersmith),EvtxECmd_Output.csv
+2020-09-18 00:53:35,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 00:53:36,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1980),EvtxECmd_Output.csv
+2020-09-18 01:02:52,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\ricksanchez (S-1-5-21-2232410529-1445159330-2725690660-1106)),EvtxECmd_Output.csv
+2020-09-18 01:02:52,WIN-E0PO207ERMD.C137.local,Administrator,4722 - A user account was enabled (Target: C137\ricksanchez (S-1-5-21-2232410529-1445159330-2725690660-1106)),EvtxECmd_Output.csv
+2020-09-18 01:02:52,WIN-E0PO207ERMD.C137.local,Administrator,4724 - An attempt was made to reset an account's password (Target: C137\ricksanchez (S-1-5-21-2232410529-1445159330-2725690660-1106)),EvtxECmd_Output.csv
+2020-09-18 01:02:52,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-18 01:03:35,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 01:03:36,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3240),EvtxECmd_Output.csv
+2020-09-18 01:05:11,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\mortysmith (S-1-5-21-2232410529-1445159330-2725690660-1107)),EvtxECmd_Output.csv
+2020-09-18 01:05:16,WIN-E0PO207ERMD.C137.local,Administrator,4726 - A user account was deleted (Target: C137\mortysmith (S-1-5-21-2232410529-1445159330-2725690660-1107)),EvtxECmd_Output.csv
+2020-09-18 01:13:35,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 01:13:36,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3656),EvtxECmd_Output.csv
+2020-09-18 03:41:57,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 03:41:57,WIN-E0PO207ERMD.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 03:41:57,WIN-E0PO207ERMD.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 03:41:57,WIN-E0PO207ERMD.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-18 03:43:35,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 03:43:36,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3468),EvtxECmd_Output.csv
+2020-09-18 03:44:13,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\mortysmith (S-1-5-21-2232410529-1445159330-2725690660-1108)),EvtxECmd_Output.csv
+2020-09-18 03:44:13,WIN-E0PO207ERMD.C137.local,Administrator,4722 - A user account was enabled (Target: C137\mortysmith (S-1-5-21-2232410529-1445159330-2725690660-1108)),EvtxECmd_Output.csv
+2020-09-18 03:44:13,WIN-E0PO207ERMD.C137.local,Administrator,4724 - An attempt was made to reset an account's password (Target: C137\mortysmith (S-1-5-21-2232410529-1445159330-2725690660-1108)),EvtxECmd_Output.csv
+2020-09-18 03:44:13,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: C137\mortysmith),EvtxECmd_Output.csv
+2020-09-18 03:53:35,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 03:53:36,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3084),EvtxECmd_Output.csv
+2020-09-18 04:13:44,WIN-E0PO207ERMD.C137.local,Administrator,4625 - Failed Logon (User: Administrator),EvtxECmd_Output.csv
+2020-09-18 04:13:50,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 04:13:50,WIN-E0PO207ERMD.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 04:13:50,WIN-E0PO207ERMD.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 04:13:50,WIN-E0PO207ERMD.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-18 04:16:05,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\bethsmith (S-1-5-21-2232410529-1445159330-2725690660-1109)),EvtxECmd_Output.csv
+2020-09-18 04:16:05,WIN-E0PO207ERMD.C137.local,Administrator,4722 - A user account was enabled (Target: C137\bethsmith (S-1-5-21-2232410529-1445159330-2725690660-1109)),EvtxECmd_Output.csv
+2020-09-18 04:16:05,WIN-E0PO207ERMD.C137.local,Administrator,4724 - An attempt was made to reset an account's password (Target: C137\bethsmith (S-1-5-21-2232410529-1445159330-2725690660-1109)),EvtxECmd_Output.csv
+2020-09-18 04:16:05,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: C137\bethsmith),EvtxECmd_Output.csv
+2020-09-18 04:17:59,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1110)),EvtxECmd_Output.csv
+2020-09-18 04:18:03,WIN-E0PO207ERMD.C137.local,Administrator,4726 - A user account was deleted (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1110)),EvtxECmd_Output.csv
+2020-09-18 04:18:28,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1111)),EvtxECmd_Output.csv
+2020-09-18 04:18:30,WIN-E0PO207ERMD.C137.local,Administrator,4726 - A user account was deleted (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1111)),EvtxECmd_Output.csv
+2020-09-18 04:19:27,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1112)),EvtxECmd_Output.csv
+2020-09-18 04:19:32,WIN-E0PO207ERMD.C137.local,Administrator,4726 - A user account was deleted (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1112)),EvtxECmd_Output.csv
+2020-09-18 04:20:23,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1113)),EvtxECmd_Output.csv
+2020-09-18 04:20:25,WIN-E0PO207ERMD.C137.local,Administrator,4726 - A user account was deleted (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1113)),EvtxECmd_Output.csv
+2020-09-18 04:21:39,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1114)),EvtxECmd_Output.csv
+2020-09-18 04:21:40,WIN-E0PO207ERMD.C137.local,Administrator,4726 - A user account was deleted (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1114)),EvtxECmd_Output.csv
+2020-09-18 04:23:22,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1115)),EvtxECmd_Output.csv
+2020-09-18 04:23:24,WIN-E0PO207ERMD.C137.local,Administrator,4726 - A user account was deleted (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1115)),EvtxECmd_Output.csv
+2020-09-18 04:23:35,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 04:23:36,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2688),EvtxECmd_Output.csv
+2020-09-18 04:24:56,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1820),EvtxECmd_Output.csv
+2020-09-18 04:33:35,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 04:33:36,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2576),EvtxECmd_Output.csv
+2020-09-18 04:33:55,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1116)),EvtxECmd_Output.csv
+2020-09-18 04:33:56,WIN-E0PO207ERMD.C137.local,Administrator,4726 - A user account was deleted (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1116)),EvtxECmd_Output.csv
+2020-09-18 04:34:09,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1117)),EvtxECmd_Output.csv
+2020-09-18 04:34:14,WIN-E0PO207ERMD.C137.local,Administrator,4726 - A user account was deleted (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1117)),EvtxECmd_Output.csv
+2020-09-18 04:39:13,WIN-E0PO207ERMD.C137.local,Administrator,4720 - A new account was created (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1118)),EvtxECmd_Output.csv
+2020-09-18 04:39:13,WIN-E0PO207ERMD.C137.local,Administrator,4722 - A user account was enabled (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1118)),EvtxECmd_Output.csv
+2020-09-18 04:39:13,WIN-E0PO207ERMD.C137.local,Administrator,4724 - An attempt was made to reset an account's password (Target: C137\birdman (S-1-5-21-2232410529-1445159330-2725690660-1118)),EvtxECmd_Output.csv
+2020-09-18 04:39:13,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: C137\birdman),EvtxECmd_Output.csv
+2020-09-18 04:43:35,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 04:43:36,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3496),EvtxECmd_Output.csv
+2020-09-18 04:45:45,WIN-E0PO207ERMD.C137.local,SYSTEM,403 - Engine state is changed from Available to Stopped (Stopped- Available- NewEngineState=Stopped PreviousEngineState=Available Sequenc),EvtxECmd_Output.csv
+2020-09-18 04:46:12,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 04:46:13,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3324),EvtxECmd_Output.csv
+2020-09-18 04:47:05,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 04:48:56,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 04:56:12,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2588),EvtxECmd_Output.csv
+2020-09-18 04:56:13,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3900),EvtxECmd_Output.csv
+2020-09-18 04:58:06,DESKTOP-SDN1RPT.C137.local,SYSTEM,3 - BITS service created a new job (jobTitle: Font Download),EvtxECmd_Output.csv
+2020-09-18 04:58:07,DESKTOP-SDN1RPT.C137.local,SYSTEM,3 - BITS service created a new job (jobTitle: Font Download),EvtxECmd_Output.csv
+2020-09-18 04:58:32,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 6056),EvtxECmd_Output.csv
+2020-09-18 04:58:34,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 04:59:24,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 04:59:24,WIN-E0PO207ERMD.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 04:59:24,WIN-E0PO207ERMD.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 04:59:24,WIN-E0PO207ERMD.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-18 05:10:04,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 05:10:42,WIN-E0PO207ERMD.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-18 05:10:43,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 05:10:44,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 05:10:54,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2612),EvtxECmd_Output.csv
+2020-09-18 05:10:56,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2604),EvtxECmd_Output.csv
+2020-09-18 05:11:05,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2604),EvtxECmd_Output.csv
+2020-09-18 05:11:10,WIN-E0PO207ERMD.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 05:11:10,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 05:11:10,WIN-E0PO207ERMD.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 05:11:10,WIN-E0PO207ERMD.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 05:11:11,WIN-E0PO207ERMD.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-18 05:11:11,WIN-E0PO207ERMD.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 05:11:27,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2612),EvtxECmd_Output.csv
+2020-09-18 05:11:57,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2612),EvtxECmd_Output.csv
+2020-09-18 05:12:14,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2292),EvtxECmd_Output.csv
+2020-09-18 05:13:20,WIN-E0PO207ERMD.C137.local,Administrator,4728 - A member was added to a security-enabled global group (Target: C137\Domain Admins (S-1-5-21-2232410529-1445159330-2725690660-512)),EvtxECmd_Output.csv
+2020-09-18 05:14:00,WIN-E0PO207ERMD.C137.local,Administrator,4732 - A member was added to a security-enabled local group (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:14:47,WIN-E0PO207ERMD.C137.local,Administrator,4738 - A user account was changed (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-18 05:41:17,WIN-2IH1TBB9I4Q,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-0),EvtxECmd_Output.csv
+2020-09-18 05:41:17,WIN-2IH1TBB9I4Q,SYSTEM,4720 - A new account was created (Target: MINWINPC\WDAGUtilityAccount (S-1-5-21-41211245-796119838-3940169921-504)),EvtxECmd_Output.csv
+2020-09-18 05:41:17,WIN-2IH1TBB9I4Q,SYSTEM,4728 - A member was added to a security-enabled global group (Target: MINWINPC\None (S-1-5-21-41211245-796119838-3940169921-513)),EvtxECmd_Output.csv
+2020-09-18 05:41:17,WIN-2IH1TBB9I4Q,SYSTEM,4732 - A member was added to a security-enabled local group (Target: Builtin\IIS_IUSRS (S-1-5-32-568)),EvtxECmd_Output.csv
+2020-09-18 05:41:17,WIN-2IH1TBB9I4Q,SYSTEM,4738 - A user account was changed (Target: MINWINPC\WDAGUtilityAccount),EvtxECmd_Output.csv
+2020-09-18 05:41:18,WIN-2IH1TBB9I4Q,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-1),EvtxECmd_Output.csv
+2020-09-18 05:41:19,WIN-2IH1TBB9I4Q,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 05:41:31,WIN-2IH1TBB9I4Q,SYSTEM,4732 - A member was added to a security-enabled local group (Target: Builtin\Users (S-1-5-32-545)),EvtxECmd_Output.csv
+2020-09-18 05:41:31,WIN-2IH1TBB9I4Q,Administrator,4738 - A user account was changed (Target: MINWINPC\Administrator),EvtxECmd_Output.csv
+2020-09-18 05:41:31,WIN-2IH1TBB9I4Q,SYSTEM,4738 - A user account was changed (Target: MINWINPC\Guest),EvtxECmd_Output.csv
+2020-09-18 05:41:31,WIN-2IH1TBB9I4Q,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Users (S-1-5-32-545)),EvtxECmd_Output.csv
+2020-09-18 05:41:39,WIN-2IH1TBB9I4Q,SYSTEM,7045 - A new service was installed in the system (Name: Intel(R) PRO/1000 PCI Express Network Connection Driver I),EvtxECmd_Output.csv
+2020-09-18 05:41:43,WIN-2IH1TBB9I4Q,SYSTEM,5861 - WMI Registration of Permanent Event Consumer (Ess: SCM Event Log Filter),EvtxECmd_Output.csv
+2020-09-18 05:41:45,WIN-2IH1TBB9I4Q,SYSTEM,5857 - WMI wmiprvse execution (PID: 3228),EvtxECmd_Output.csv
+2020-09-18 05:42:09,WIN-2IH1TBB9I4Q,SYSTEM,5857 - WMI wmiprvse execution (PID: 3096),EvtxECmd_Output.csv
+2020-09-18 05:44:15,WIN-2IH1TBB9I4Q,LocalSystem,7045 - A new service was installed in the system (Name: Printer Extensions and Notifications),EvtxECmd_Output.csv
+2020-09-18 05:45:03,WIN-2IH1TBB9I4Q,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 05:45:24,WIN-2IH1TBB9I4Q,Administrator,4738 - A user account was changed (Target: MINWINPC\Administrator),EvtxECmd_Output.csv
+2020-09-18 05:45:27,WIN-2IH1TBB9I4Q,SYSTEM,5857 - WMI wmiprvse execution (PID: 3096),EvtxECmd_Output.csv
+2020-09-18 05:46:30,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-0),EvtxECmd_Output.csv
+2020-09-18 05:46:31,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 05:46:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: DESKTOP-SDN1RPT\defaultuser0),EvtxECmd_Output.csv
+2020-09-18 05:46:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4720 - A new account was created (Target: DESKTOP-SDN1RPT\defaultuser0 (S-1-5-21-41211245-796119838-3940169921-100),EvtxECmd_Output.csv
+2020-09-18 05:46:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4722 - A user account was enabled (Target: DESKTOP-SDN1RPT\defaultuser0 (S-1-5-21-41211245-796119838-3940169921-100),EvtxECmd_Output.csv
+2020-09-18 05:46:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4724 - An attempt was made to reset an account's password (Target: DESKTOP-SDN1RPT\defaultuser0 (S-1-5-21-41211245-796119838-3940169921-100),EvtxECmd_Output.csv
+2020-09-18 05:46:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4728 - A member was added to a security-enabled global group (Target: DESKTOP-SDN1RPT\None (S-1-5-21-41211245-796119838-3940169921-513)),EvtxECmd_Output.csv
+2020-09-18 05:46:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4732 - A member was added to a security-enabled local group (Target: Builtin\Users (S-1-5-32-545)),EvtxECmd_Output.csv
+2020-09-18 05:46:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4738 - A user account was changed (Target: DESKTOP-SDN1RPT\defaultuser0),EvtxECmd_Output.csv
+2020-09-18 05:46:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:46:43,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:46:47,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:46:54,CITADEL-DC01.C137.local,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-18 05:46:54,CITADEL-DC01.C137.local,SYSTEM,4672 - Administrative logon,EvtxECmd_Output.csv
+2020-09-18 05:46:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-18 05:46:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,4672 - Administrative logon,EvtxECmd_Output.csv
+2020-09-18 05:46:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,4738 - User account changed,EvtxECmd_Output.csv
+2020-09-18 05:46:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,4735 - Security-enabled local group changed,EvtxECmd_Output.csv
+2020-09-18 05:46:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,4781 - Account name changed,EvtxECmd_Output.csv
+2020-09-18 05:46:54,DESKTOP-SDN1RPT.C137.local,Administrator,4738 - A user account was changed (Target: DESKTOP-SDN1RPT\Administrator),EvtxECmd_Output.csv
+2020-09-18 05:46:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,4738 - A user account was changed (Target: DESKTOP-SDN1RPT\Guest),EvtxECmd_Output.csv
+2020-09-18 05:46:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,4738 - A user account was changed (Target: DESKTOP-SDN1RPT\DefaultAccount),EvtxECmd_Output.csv
+2020-09-18 05:46:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,4738 - A user account was changed (Target: DESKTOP-SDN1RPT\WDAGUtilityAccount),EvtxECmd_Output.csv
+2020-09-18 05:47:03,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:47:04,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:47:08,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: DESKTOP-SDN1RPT\defaultuser0),EvtxECmd_Output.csv
+2020-09-18 05:47:09,DESKTOP-SDN1RPT.C137.local,SYSTEM,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-18 05:47:09,DESKTOP-SDN1RPT.C137.local,SYSTEM,41 - RDP Begin session arbitration (Target: DESKTOP-SDN1RPT\defaultuser0),EvtxECmd_Output.csv
+2020-09-18 05:47:09,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:47:10,DESKTOP-SDN1RPT.C137.local,SYSTEM,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 05:47:33,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 4600),EvtxECmd_Output.csv
+2020-09-18 05:47:35,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 4720),EvtxECmd_Output.csv
+2020-09-18 05:47:36,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 4720),EvtxECmd_Output.csv
+2020-09-18 05:47:39,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 4720),EvtxECmd_Output.csv
+2020-09-18 05:48:19,DESKTOP-SDN1RPT.C137.local,SYSTEM,5861 - WMI Registration of Permanent Event Consumer (Ess: SCM Event Log Filter),EvtxECmd_Output.csv
+2020-09-18 05:48:25,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:48:26,DESKTOP-SDN1RPT.C137.local,SYSTEM,3 - BITS service created a new job (jobTitle: Font Download),EvtxECmd_Output.csv
+2020-09-18 05:48:53,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 05:49:07,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 4720),EvtxECmd_Output.csv
+2020-09-18 05:49:08,DESKTOP-SDN1RPT.C137.local,Admin,4720 - A new account was created (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 05:49:08,DESKTOP-SDN1RPT.C137.local,Admin,4722 - A user account was enabled (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 05:49:08,DESKTOP-SDN1RPT.C137.local,Admin,4724 - An attempt was made to reset an account's password (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 05:49:08,DESKTOP-SDN1RPT.C137.local,SYSTEM,4728 - A member was added to a security-enabled global group (Target: DESKTOP-SDN1RPT\None (S-1-5-21-41211245-796119838-3940169921-513)),EvtxECmd_Output.csv
+2020-09-18 05:49:08,DESKTOP-SDN1RPT.C137.local,SYSTEM,4732 - A member was added to a security-enabled local group (Target: Builtin\Users (S-1-5-32-545)),EvtxECmd_Output.csv
+2020-09-18 05:49:08,DESKTOP-SDN1RPT.C137.local,SYSTEM,4733 - A member was removed from a security-enabled local group (Target: Builtin\Users (S-1-5-32-545)),EvtxECmd_Output.csv
+2020-09-18 05:49:08,DESKTOP-SDN1RPT.C137.local,Admin,4738 - A user account was changed (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-18 05:49:08,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:49:09,DESKTOP-SDN1RPT.C137.local,Admin,4648 - A logon was attempted using explicit credentials (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-18 05:49:09,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:49:18,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:49:37,DESKTOP-SDN1RPT.C137.local,SYSTEM,4733 - A member was removed from a security-enabled local group (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:49:37,DESKTOP-SDN1RPT.C137.local,SYSTEM,4738 - A user account was changed (Target: DESKTOP-SDN1RPT\defaultuser0),EvtxECmd_Output.csv
+2020-09-18 05:49:38,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 05:49:39,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-2),EvtxECmd_Output.csv
+2020-09-18 05:49:40,DESKTOP-SDN1RPT.C137.local,Admin,21 - Remote Desktop Services: Session logon succeeded (Session ID: 2),EvtxECmd_Output.csv
+2020-09-18 05:49:40,DESKTOP-SDN1RPT.C137.local,Admin,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 05:49:40,DESKTOP-SDN1RPT.C137.local,Admin,41 - RDP Begin session arbitration (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-18 05:49:40,DESKTOP-SDN1RPT.C137.local,Admin,4648 - A logon was attempted using explicit credentials (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-18 05:49:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 05:50:46,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 4600),EvtxECmd_Output.csv
+2020-09-18 05:51:28,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 6060),EvtxECmd_Output.csv
+2020-09-18 05:51:34,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 05:51:36,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 05:51:36,DESKTOP-SDN1RPT.C137.local,Admin,3 - BITS service created a new job (jobTitle: PreSignInSettingsConfigJSON),EvtxECmd_Output.csv
+2020-09-18 05:53:07,DESKTOP-SDN1RPT.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: VMware Alias Manager and Ticket Service),EvtxECmd_Output.csv
+2020-09-18 05:53:13,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware VMCI Bus Driver),EvtxECmd_Output.csv
+2020-09-18 05:53:14,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: vSockets Virtual Machine Communication Interface Sockets driver),EvtxECmd_Output.csv
+2020-09-18 05:53:23,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware USB Pointing Device),EvtxECmd_Output.csv
+2020-09-18 05:53:25,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware Pointing Device),EvtxECmd_Output.csv
+2020-09-18 05:53:25,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: Memory Control Driver),EvtxECmd_Output.csv
+2020-09-18 05:53:27,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware Host Guest Client Redirector),EvtxECmd_Output.csv
+2020-09-18 05:53:39,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: vm3dmp),EvtxECmd_Output.csv
+2020-09-18 05:53:48,DESKTOP-SDN1RPT.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: VMware Tools),EvtxECmd_Output.csv
+2020-09-18 05:53:53,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 6056),EvtxECmd_Output.csv
+2020-09-18 05:54:01,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: VMware Snapshot Provider),EvtxECmd_Output.csv
+2020-09-18 05:54:03,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 05:54:10,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 4600),EvtxECmd_Output.csv
+2020-09-18 05:54:38,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 6056),EvtxECmd_Output.csv
+2020-09-18 05:54:53,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 6056),EvtxECmd_Output.csv
+2020-09-18 21:40:22,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-1),EvtxECmd_Output.csv
+2020-09-18 21:40:23,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 21:40:24,DESKTOP-SDN1RPT.C137.local,Admin,41 - RDP Begin session arbitration (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-18 21:40:24,DESKTOP-SDN1RPT.C137.local,Admin,4648 - A logon was attempted using explicit credentials (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-18 21:40:24,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 21:40:25,DESKTOP-SDN1RPT.C137.local,Admin,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-18 21:40:25,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 21:40:26,DESKTOP-SDN1RPT.C137.local,Admin,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 21:40:27,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2312),EvtxECmd_Output.csv
+2020-09-18 21:40:28,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 21:40:29,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 21:40:29,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 21:40:30,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2312),EvtxECmd_Output.csv
+2020-09-18 21:40:31,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2312),EvtxECmd_Output.csv
+2020-09-18 21:40:37,DESKTOP-SDN1RPT.C137.local,Admin,4726 - A user account was deleted (Target: DESKTOP-SDN1RPT\defaultuser0 (S-1-5-21-41211245-796119838-3940169921-100),EvtxECmd_Output.csv
+2020-09-18 21:40:37,DESKTOP-SDN1RPT.C137.local,Admin,4733 - A member was removed from a security-enabled local group (Target: Builtin\Users (S-1-5-32-545)),EvtxECmd_Output.csv
+2020-09-18 21:40:39,DESKTOP-SDN1RPT.C137.local,Admin,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 21:40:44,DESKTOP-SDN1RPT.C137.local,Admin,4648 - A logon was attempted using explicit credentials (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-18 21:40:45,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 4720),EvtxECmd_Output.csv
+2020-09-18 21:40:50,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 21:40:51,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 4720),EvtxECmd_Output.csv
+2020-09-18 21:40:51,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2312),EvtxECmd_Output.csv
+2020-09-18 21:40:56,DESKTOP-SDN1RPT.C137.local,Admin,3 - BITS service created a new job (jobTitle: UpdateBinary),EvtxECmd_Output.csv
+2020-09-18 21:41:06,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2312),EvtxECmd_Output.csv
+2020-09-18 21:42:16,DESKTOP-SDN1RPT.C137.local,Admin,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\Administrator),EvtxECmd_Output.csv
+2020-09-18 21:42:16,DESKTOP-SDN1RPT.C137.local,Admin,4732 - A member was added to a security-enabled local group (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 21:42:16,DESKTOP-SDN1RPT.C137.local,SYSTEM,5861 - WMI Registration of Permanent Event Consumer (Ess: SCM Event Log Filter),EvtxECmd_Output.csv
+2020-09-18 21:42:28,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 21:42:28,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 21:42:39,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-0),EvtxECmd_Output.csv
+2020-09-18 21:42:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 21:42:41,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 21:42:43,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2824),EvtxECmd_Output.csv
+2020-09-18 21:42:44,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 21:42:51,DESKTOP-SDN1RPT.C137.local,N/A,4625 - Failed Logon (User: N/A),EvtxECmd_Output.csv
+2020-09-18 21:42:51,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-18 21:43:01,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3888),EvtxECmd_Output.csv
+2020-09-18 22:24:53,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 22:25:33,WIN-E0PO207ERMD.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-18 22:25:33,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:25:33,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2408),EvtxECmd_Output.csv
+2020-09-18 22:25:34,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2576),EvtxECmd_Output.csv
+2020-09-18 22:25:35,WIN-E0PO207ERMD.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-18 22:25:35,WIN-E0PO207ERMD.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$),EvtxECmd_Output.csv
+2020-09-18 22:25:35,WIN-E0PO207ERMD.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\WIN-E0PO207ERMD$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:25:53,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2576),EvtxECmd_Output.csv
+2020-09-18 22:25:54,WIN-E0PO207ERMD.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-18 22:25:54,WIN-E0PO207ERMD.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 22:25:54,WIN-E0PO207ERMD.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:25:54,WIN-E0PO207ERMD.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:25:54,WIN-E0PO207ERMD.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:25:54,WIN-E0PO207ERMD.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:25:58,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2408),EvtxECmd_Output.csv
+2020-09-18 22:26:00,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2880),EvtxECmd_Output.csv
+2020-09-18 22:26:13,WIN-E0PO207ERMD.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2408),EvtxECmd_Output.csv
+2020-09-18 22:27:30,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 22:28:10,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution,EvtxECmd_Output.csv
+2020-09-18 22:28:10,CITADEL-DC01.C137.local,SYSTEM,5858 - WMI Query Error,EvtxECmd_Output.csv
+2020-09-18 22:28:10,CITADEL-DC01.C137.local,SYSTEM,Security Event,EvtxECmd_Output.csv
+2020-09-18 22:28:10,CITADEL-DC01.C137.local,SYSTEM,5858 - WMI query error,EvtxECmd_Output.csv
+2020-09-18 22:28:10,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\CITADEL-DC01$),EvtxECmd_Output.csv
+2020-09-18 22:28:10,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\CITADEL-DC01$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:28:10,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2248),EvtxECmd_Output.csv
+2020-09-18 22:28:11,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\CITADEL-DC01$),EvtxECmd_Output.csv
+2020-09-18 22:28:11,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\CITADEL-DC01$),EvtxECmd_Output.csv
+2020-09-18 22:28:11,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\CITADEL-DC01$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:28:11,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2508),EvtxECmd_Output.csv
+2020-09-18 22:28:18,CITADEL-DC01.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-18 22:28:18,CITADEL-DC01.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 22:28:18,CITADEL-DC01.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:28:18,CITADEL-DC01.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:28:18,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:28:18,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:28:22,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2248),EvtxECmd_Output.csv
+2020-09-18 22:28:24,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2852),EvtxECmd_Output.csv
+2020-09-18 22:28:30,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2508),EvtxECmd_Output.csv
+2020-09-18 22:28:50,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2248),EvtxECmd_Output.csv
+2020-09-18 22:30:49,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2248),EvtxECmd_Output.csv
+2020-09-18 22:33:12,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\CITADEL-DC01$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:33:35,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2248),EvtxECmd_Output.csv
+2020-09-18 22:35:35,CITADEL-DC01.C137.local,SYSTEM,403 - Engine state is changed from Available to Stopped (Stopped- Available- NewEngineState=Stopped PreviousEngineState=Available Sequenc),EvtxECmd_Output.csv
+2020-09-18 22:36:31,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2508),EvtxECmd_Output.csv
+2020-09-18 22:38:22,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2248),EvtxECmd_Output.csv
+2020-09-18 22:38:23,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3876),EvtxECmd_Output.csv
+2020-09-18 22:42:15,CITADEL-DC01.C137.local,Administrator,4722 - A user account was enabled (Target: C137\DESKTOP-SDN1RPT$ (S-1-5-21-2232410529-1445159330-2725690660-1602)),EvtxECmd_Output.csv
+2020-09-18 22:42:15,CITADEL-DC01.C137.local,Administrator,4724 - An attempt was made to reset an account's password (Target: C137\DESKTOP-SDN1RPT$ (S-1-5-21-2232410529-1445159330-2725690660-1602)),EvtxECmd_Output.csv
+2020-09-18 22:42:15,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:42:15,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:42:40,CITADEL-DC01.C137.local,ricksanchez,4738 - A user account was changed (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-18 22:42:40,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\CITADEL-DC01$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:42:45,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-18 22:42:45,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:42:47,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:42:50,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-18 22:42:50,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:43:05,DESKTOP-SDN1RPT.C137.local,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-18 22:43:05,DESKTOP-SDN1RPT.C137.local,SYSTEM,4672 - Administrative logon,EvtxECmd_Output.csv
+2020-09-18 22:43:05,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - Security-enabled local group membership enumerated,EvtxECmd_Output.csv
+2020-09-18 22:43:05,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:43:06,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2824),EvtxECmd_Output.csv
+2020-09-18 22:43:07,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3888),EvtxECmd_Output.csv
+2020-09-18 22:43:07,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2824),EvtxECmd_Output.csv
+2020-09-18 22:43:21,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2824),EvtxECmd_Output.csv
+2020-09-18 22:44:02,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2824),EvtxECmd_Output.csv
+2020-09-18 22:44:12,DESKTOP-SDN1RPT.C137.local,ricksanchez,41 - RDP Begin session arbitration (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-18 22:44:12,DESKTOP-SDN1RPT.C137.local,ricksanchez,4648 - A logon was attempted using explicit credentials (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-18 22:44:12,CITADEL-DC01.C137.local,ricksanchez,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-18 22:44:12,CITADEL-DC01.C137.local,ricksanchez,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\ricksanchez@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:44:12,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:44:13,DESKTOP-SDN1RPT.C137.local,ricksanchez,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-18 22:44:13,DESKTOP-SDN1RPT.C137.local,ricksanchez,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 22:44:13,CITADEL-DC01.C137.local,ricksanchez,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\ricksanchez@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:44:13,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:44:35,DESKTOP-SDN1RPT.C137.local,SYSTEM,5861 - WMI Registration of Permanent Event Consumer (Ess: SCM Event Log Filter),EvtxECmd_Output.csv
+2020-09-18 22:44:44,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:44:50,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:44:52,DESKTOP-SDN1RPT.C137.local,ricksanchez,3 - BITS service created a new job (jobTitle: PreSignInSettingsConfigJSON),EvtxECmd_Output.csv
+2020-09-18 22:44:59,DESKTOP-SDN1RPT.C137.local,ricksanchez,3 - BITS service created a new job (jobTitle: UpdateBinary),EvtxECmd_Output.csv
+2020-09-18 22:45:12,DESKTOP-SDN1RPT.C137.local,ricksanchez,3 - BITS service created a new job (jobTitle: PreSignInSettingsConfigJSON),EvtxECmd_Output.csv
+2020-09-18 22:45:56,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-2),EvtxECmd_Output.csv
+2020-09-18 22:45:56,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 22:46:12,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-2),EvtxECmd_Output.csv
+2020-09-18 22:46:40,DESKTOP-SDN1RPT.C137.local,mortysmith,41 - RDP Begin session arbitration (Target: C137\mortysmith),EvtxECmd_Output.csv
+2020-09-18 22:46:40,DESKTOP-SDN1RPT.C137.local,mortysmith,4648 - A logon was attempted using explicit credentials (Target: C137\mortysmith),EvtxECmd_Output.csv
+2020-09-18 22:46:40,CITADEL-DC01.C137.local,mortysmith,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\mortysmith),EvtxECmd_Output.csv
+2020-09-18 22:46:40,CITADEL-DC01.C137.local,mortysmith,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\mortysmith@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:46:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:46:41,DESKTOP-SDN1RPT.C137.local,mortysmith,21 - Remote Desktop Services: Session logon succeeded (Session ID: 2),EvtxECmd_Output.csv
+2020-09-18 22:46:41,DESKTOP-SDN1RPT.C137.local,mortysmith,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 22:46:41,CITADEL-DC01.C137.local,mortysmith,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\mortysmith@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:47:16,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:47:18,DESKTOP-SDN1RPT.C137.local,mortysmith,3 - BITS service created a new job (jobTitle: PreSignInSettingsConfigJSON),EvtxECmd_Output.csv
+2020-09-18 22:47:23,DESKTOP-SDN1RPT.C137.local,mortysmith,3 - BITS service created a new job (jobTitle: UpdateBinary),EvtxECmd_Output.csv
+2020-09-18 22:47:36,DESKTOP-SDN1RPT.C137.local,mortysmith,3 - BITS service created a new job (jobTitle: PreSignInSettingsConfigJSON),EvtxECmd_Output.csv
+2020-09-18 22:47:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2824),EvtxECmd_Output.csv
+2020-09-18 22:47:41,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2824),EvtxECmd_Output.csv
+2020-09-18 22:51:07,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3888),EvtxECmd_Output.csv
+2020-09-18 22:51:22,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:52:31,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-3),EvtxECmd_Output.csv
+2020-09-18 22:52:31,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 22:52:50,DESKTOP-SDN1RPT.C137.local,ricksanchez,21 - Remote Desktop Services: Session logon succeeded (Session ID: 3),EvtxECmd_Output.csv
+2020-09-18 22:52:50,DESKTOP-SDN1RPT.C137.local,ricksanchez,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 22:52:50,DESKTOP-SDN1RPT.C137.local,ricksanchez,41 - RDP Begin session arbitration (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-18 22:52:50,DESKTOP-SDN1RPT.C137.local,ricksanchez,4648 - A logon was attempted using explicit credentials (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-18 22:52:50,CITADEL-DC01.C137.local,ricksanchez,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-18 22:52:50,CITADEL-DC01.C137.local,ricksanchez,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\ricksanchez@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:52:50,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:53:03,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:53:05,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:53:08,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:53:10,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:53:12,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:53:14,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:54:25,DESKTOP-SDN1RPT.C137.local,ricksanchez,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Remote Desktop Users (S-1-5-32-555)),EvtxECmd_Output.csv
+2020-09-18 22:54:50,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:54:52,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 22:55:34,DESKTOP-SDN1RPT.C137.local,ricksanchez,4732 - A member was added to a security-enabled local group (Target: Builtin\Remote Desktop Users (S-1-5-32-555)),EvtxECmd_Output.csv
+2020-09-18 22:55:34,DESKTOP-SDN1RPT.C137.local,ricksanchez,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Remote Desktop Users (S-1-5-32-555)),EvtxECmd_Output.csv
+2020-09-18 22:56:16,CITADEL-DC01.C137.local,ricksanchez,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\ricksanchez@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:56:16,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 22:56:33,CITADEL-DC01.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 2),EvtxECmd_Output.csv
+2020-09-18 22:56:33,CITADEL-DC01.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 22:56:33,CITADEL-DC01.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:56:33,CITADEL-DC01.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:56:33,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 22:56:33,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:56:33,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2248),EvtxECmd_Output.csv
+2020-09-18 22:56:35,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1432),EvtxECmd_Output.csv
+2020-09-18 22:58:09,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 22:58:49,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\CITADEL-DC01$),EvtxECmd_Output.csv
+2020-09-18 22:58:49,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\CITADEL-DC01$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:58:49,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2236),EvtxECmd_Output.csv
+2020-09-18 22:58:50,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\CITADEL-DC01$),EvtxECmd_Output.csv
+2020-09-18 22:58:50,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\CITADEL-DC01$),EvtxECmd_Output.csv
+2020-09-18 22:58:50,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\CITADEL-DC01$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:58:50,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2516),EvtxECmd_Output.csv
+2020-09-18 22:59:09,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2516),EvtxECmd_Output.csv
+2020-09-18 22:59:29,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2236),EvtxECmd_Output.csv
+2020-09-18 22:59:36,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-0),EvtxECmd_Output.csv
+2020-09-18 22:59:37,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-18 22:59:38,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:59:39,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:59:40,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.local\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-18 22:59:40,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:59:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 664),EvtxECmd_Output.csv
+2020-09-18 22:59:41,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:59:42,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:59:45,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 664),EvtxECmd_Output.csv
+2020-09-18 22:59:47,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-18 22:59:47,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-18 22:59:47,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:59:48,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-18 22:59:48,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-18 22:59:48,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:59:58,DESKTOP-SDN1RPT.C137.local,mortysmith,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-18 22:59:58,DESKTOP-SDN1RPT.C137.local,mortysmith,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 22:59:58,DESKTOP-SDN1RPT.C137.local,mortysmith,41 - RDP Begin session arbitration (Target: C137\mortysmith),EvtxECmd_Output.csv
+2020-09-18 22:59:58,DESKTOP-SDN1RPT.C137.local,mortysmith,4648 - A logon was attempted using explicit credentials (Target: C137\mortysmith),EvtxECmd_Output.csv
+2020-09-18 22:59:58,CITADEL-DC01.C137.local,mortysmith,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\mortysmith),EvtxECmd_Output.csv
+2020-09-18 22:59:58,CITADEL-DC01.C137.local,mortysmith,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\mortysmith@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 22:59:58,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 22:59:59,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3996),EvtxECmd_Output.csv
+2020-09-18 23:00:04,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 23:00:05,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 23:00:06,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3996),EvtxECmd_Output.csv
+2020-09-18 23:00:06,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 664),EvtxECmd_Output.csv
+2020-09-18 23:00:19,CITADEL-DC01.C137.local,mortysmith,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\mortysmith@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 23:00:20,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 664),EvtxECmd_Output.csv
+2020-09-18 23:01:32,DESKTOP-SDN1RPT.C137.local,SYSTEM,5861 - WMI Registration of Permanent Event Consumer (Ess: SCM Event Log Filter),EvtxECmd_Output.csv
+2020-09-18 23:01:48,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-18 23:07:10,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2516),EvtxECmd_Output.csv
+2020-09-18 23:08:07,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3996),EvtxECmd_Output.csv
+2020-09-18 23:10:06,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 23:10:07,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-18 23:10:08,CITADEL-DC01.C137.local,mortysmith,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\mortysmith@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 23:10:08,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-18 23:10:25,CITADEL-DC01.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-18 23:10:25,CITADEL-DC01.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-18 23:10:25,CITADEL-DC01.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 23:10:25,CITADEL-DC01.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 23:10:25,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-18 23:10:25,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-18 23:10:30,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2236),EvtxECmd_Output.csv
+2020-09-18 23:10:32,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2112),EvtxECmd_Output.csv
+2020-09-19 01:07:12,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-0),EvtxECmd_Output.csv
+2020-09-19 01:07:13,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:07:14,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:07:15,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2936),EvtxECmd_Output.csv
+2020-09-19 01:07:18,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:07:28,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2936),EvtxECmd_Output.csv
+2020-09-19 01:07:34,DESKTOP-SDN1RPT.C137.local,Admin,41 - RDP Begin session arbitration (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-19 01:07:34,DESKTOP-SDN1RPT.C137.local,Admin,4648 - A logon was attempted using explicit credentials (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-19 01:07:34,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3300),EvtxECmd_Output.csv
+2020-09-19 01:07:35,DESKTOP-SDN1RPT.C137.local,Admin,100 - Scheduled Task started,EvtxECmd_Output.csv
+2020-09-19 01:07:35,DESKTOP-SDN1RPT.C137.local,Admin,200 - Scheduled Task executed,EvtxECmd_Output.csv
+2020-09-19 01:07:35,DESKTOP-SDN1RPT.C137.local,Admin,119 - Scheduled Task triggered on logon,EvtxECmd_Output.csv
+2020-09-19 01:07:35,DESKTOP-SDN1RPT.C137.local,Admin,201 - Scheduled Task completed,EvtxECmd_Output.csv
+2020-09-19 01:07:35,DESKTOP-SDN1RPT.C137.local,Admin,102 - Scheduled Task completed,EvtxECmd_Output.csv
+2020-09-19 01:07:35,DESKTOP-SDN1RPT.C137.local,Admin,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-19 01:07:35,DESKTOP-SDN1RPT.C137.local,Admin,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-19 01:07:35,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:07:38,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:07:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3300),EvtxECmd_Output.csv
+2020-09-19 01:07:41,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:07:41,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2936),EvtxECmd_Output.csv
+2020-09-19 01:07:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2936),EvtxECmd_Output.csv
+2020-09-19 01:08:26,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2936),EvtxECmd_Output.csv
+2020-09-19 01:08:35,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-19 01:22:41,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-19 01:23:21,CITADEL-DC01.C137.local,SYSTEM,4634 - An account logged off,EvtxECmd_Output.csv
+2020-09-19 01:23:21,CITADEL-DC01.C137.local,SYSTEM,4672 - Administrative logon,EvtxECmd_Output.csv
+2020-09-19 01:23:21,CITADEL-DC01.C137.local,SYSTEM,4624 - Successful logon,EvtxECmd_Output.csv
+2020-09-19 01:23:21,CITADEL-DC01.C137.local,SYSTEM,5858 - WMI Query Error,EvtxECmd_Output.csv
+2020-09-19 01:23:21,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\CITADEL-DC01$),EvtxECmd_Output.csv
+2020-09-19 01:23:21,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\CITADEL-DC01$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 01:23:21,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 01:23:22,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2524),EvtxECmd_Output.csv
+2020-09-19 01:23:41,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2524),EvtxECmd_Output.csv
+2020-09-19 01:24:01,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 01:24:08,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-0),EvtxECmd_Output.csv
+2020-09-19 01:24:09,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-1),EvtxECmd_Output.csv
+2020-09-19 01:24:10,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:24:11,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:24:12,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.local\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-19 01:24:12,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 01:24:12,CITADEL-DC01.C137.local,SYSTEM,4776 - NTLM authentication request (Target: DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-19 01:24:12,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 01:24:13,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 01:24:15,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:24:15,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 01:24:16,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 01:24:19,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-19 01:24:19,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 01:24:20,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\DESKTOP-SDN1RPT$),EvtxECmd_Output.csv
+2020-09-19 01:24:20,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 01:24:30,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3792),EvtxECmd_Output.csv
+2020-09-19 01:24:35,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:24:37,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3792),EvtxECmd_Output.csv
+2020-09-19 01:24:37,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 01:24:51,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 01:25:09,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\DESKTOP-SDN1RPT$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 01:26:04,DESKTOP-SDN1RPT.C137.local,SYSTEM,5861 - WMI Registration of Permanent Event Consumer (Ess: SCM Event Log Filter),EvtxECmd_Output.csv
+2020-09-19 01:26:11,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:26:13,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-19 01:31:21,DESKTOP-SDN1RPT.C137.local,SYSTEM,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Guest (S-1-5-21-41211245-796119838-3940169921-501)),EvtxECmd_Output.csv
+2020-09-19 01:31:22,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 01:31:23,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 01:31:24,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 508),EvtxECmd_Output.csv
+2020-09-19 01:31:24,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 01:31:37,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-19 01:31:37,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 01:31:42,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2524),EvtxECmd_Output.csv
+2020-09-19 01:34:26,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-19 01:35:18,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 01:37:51,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\CITADEL-DC01$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 02:22:49,CITADEL-DC01.C137.local,SYSTEM,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.local\CITADEL-DC01$),EvtxECmd_Output.csv
+2020-09-19 02:22:49,CITADEL-DC01.C137.local,SYSTEM,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\CITADEL-DC01$@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 03:15:57,DESKTOP-SDN1RPT.C137.local,Admin,41 - RDP Begin session arbitration (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-19 03:15:57,DESKTOP-SDN1RPT.C137.local,Admin,4648 - A logon was attempted using explicit credentials (Target: DESKTOP-SDN1RPT\Admin),EvtxECmd_Output.csv
+2020-09-19 03:15:57,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 03:15:59,DESKTOP-SDN1RPT.C137.local,Admin,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-19 03:15:59,DESKTOP-SDN1RPT.C137.local,Admin,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-19 03:16:12,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 03:16:20,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-19 03:17:01,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-2),EvtxECmd_Output.csv
+2020-09-19 03:17:01,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-19 03:21:26,CITADEL-DC01.C137.local,Administrator,4625 - Failed Logon (User: Administrator),EvtxECmd_Output.csv
+2020-09-19 03:21:47,CITADEL-DC01.C137.local,Administrator,1149 - RDP network connection established,EvtxECmd_Output.csv
+2020-09-19 03:21:47,CITADEL-DC01.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-19 03:21:47,CITADEL-DC01.C137.local,SYSTEM,98 - Successful RDP Connections (Path:),EvtxECmd_Output.csv
+2020-09-19 03:21:49,CITADEL-DC01.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:21:49,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-2),EvtxECmd_Output.csv
+2020-09-19 03:21:49,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.local\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:21:49,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 03:22:08,CITADEL-DC01.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-19 03:22:09,CITADEL-DC01.C137.local,Administrator,1149 - RDP network connection established,EvtxECmd_Output.csv
+2020-09-19 03:22:09,CITADEL-DC01.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:22:09,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-3),EvtxECmd_Output.csv
+2020-09-19 03:22:09,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.local\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:22:09,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 03:22:09,CITADEL-DC01.C137.local,SYSTEM,98 - Successful RDP Connections (Path:),EvtxECmd_Output.csv
+2020-09-19 03:22:36,CITADEL-DC01.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-19 03:22:37,CITADEL-DC01.C137.local,Administrator,1149 - RDP network connection established,EvtxECmd_Output.csv
+2020-09-19 03:22:37,CITADEL-DC01.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:22:37,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-2),EvtxECmd_Output.csv
+2020-09-19 03:22:37,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.local\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:22:37,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 03:22:37,CITADEL-DC01.C137.local,SYSTEM,98 - Successful RDP Connections (Path:),EvtxECmd_Output.csv
+2020-09-19 03:22:38,CITADEL-DC01.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 2),EvtxECmd_Output.csv
+2020-09-19 03:22:38,CITADEL-DC01.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-19 03:22:41,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 03:22:43,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3080),EvtxECmd_Output.csv
+2020-09-19 03:25:44,CITADEL-DC01.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: outmgo),EvtxECmd_Output.csv
+2020-09-19 03:26:20,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-19 03:27:49,CITADEL-DC01.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: coreupdater),EvtxECmd_Output.csv
+2020-09-19 03:32:41,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 03:32:43,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2360),EvtxECmd_Output.csv
+2020-09-19 03:35:55,CITADEL-DC01.C137.local,SYSTEM,1024 - RDP Client is trying to connect to the server (Dest: DESKTOP-SDN1RPT),EvtxECmd_Output.csv
+2020-09-19 03:36:23,DESKTOP-SDN1RPT.C137.local,SYSTEM,104 - Client timezone bias from UTC (TimeZoneBias: [-8]),EvtxECmd_Output.csv
+2020-09-19 03:36:23,CITADEL-DC01.C137.local,SYSTEM,1102 - RDP client has initiated a multi-transport connection to the server (Address: 10.42.85.115),EvtxECmd_Output.csv
+2020-09-19 03:36:23,DESKTOP-SDN1RPT.C137.local,Administrator,1149 - RDP network connection established,EvtxECmd_Output.csv
+2020-09-19 03:36:23,DESKTOP-SDN1RPT.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Font Driver Host\UMFD-3),EvtxECmd_Output.csv
+2020-09-19 03:36:23,CITADEL-DC01.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137.LOCAL\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:36:23,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:36:23,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 03:36:23,DESKTOP-SDN1RPT.C137.local,SYSTEM,98 - Successful RDP Connections (Path:),EvtxECmd_Output.csv
+2020-09-19 03:36:24,DESKTOP-SDN1RPT.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:36:24,DESKTOP-SDN1RPT.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:36:24,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.LOCAL\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:36:24,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 03:36:25,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 03:36:26,DESKTOP-SDN1RPT.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 3),EvtxECmd_Output.csv
+2020-09-19 03:36:26,DESKTOP-SDN1RPT.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-19 03:36:26,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 03:36:54,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-19 03:37:00,DESKTOP-SDN1RPT.C137.local,Administrator,3 - BITS service created a new job (jobTitle: PreSignInSettingsConfigJSON),EvtxECmd_Output.csv
+2020-09-19 03:37:00,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 03:37:08,DESKTOP-SDN1RPT.C137.local,Administrator,3 - BITS service created a new job (jobTitle: UpdateBinary),EvtxECmd_Output.csv
+2020-09-19 03:37:22,DESKTOP-SDN1RPT.C137.local,Administrator,3 - BITS service created a new job (jobTitle: PreSignInSettingsConfigJSON),EvtxECmd_Output.csv
+2020-09-19 03:39:10,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 03:39:11,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 03:39:38,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 03:39:40,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-19 03:39:42,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.),EvtxECmd_Output.csv
+2020-09-19 03:39:47,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_SNOOZED.),EvtxECmd_Output.csv
+2020-09-19 03:39:49,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_SNOOZED.),EvtxECmd_Output.csv
+2020-09-19 03:39:51,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_SNOOZED.),EvtxECmd_Output.csv
+2020-09-19 03:39:53,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_SNOOZED.),EvtxECmd_Output.csv
+2020-09-19 03:39:58,DESKTOP-SDN1RPT.C137.local,Administrator,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Administrator (S-1-5-21-41211245-796119838-3940169921-50),EvtxECmd_Output.csv
+2020-09-19 03:42:41,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 03:42:43,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3640),EvtxECmd_Output.csv
+2020-09-19 03:42:43,DESKTOP-SDN1RPT.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: coreupdater),EvtxECmd_Output.csv
+2020-09-19 03:43:15,DESKTOP-SDN1RPT.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: nehgye),EvtxECmd_Output.csv
+2020-09-19 03:44:29,CITADEL-DC01.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: mszhao),EvtxECmd_Output.csv
+2020-09-19 03:46:42,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 03:46:43,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 03:49:47,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_SNOOZED.),EvtxECmd_Output.csv
+2020-09-19 03:51:27,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 03:52:14,DESKTOP-SDN1RPT.C137.local,Admin,4798 - A user's local group membership was enumerated (Target: DESKTOP-SDN1RPT\Admin (S-1-5-21-41211245-796119838-3940169921-1001)),EvtxECmd_Output.csv
+2020-09-19 03:52:41,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 03:52:43,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 864),EvtxECmd_Output.csv
+2020-09-19 03:56:03,CITADEL-DC01.C137.local,Administrator,4776 - NTLM authentication request (Target: Administrator),EvtxECmd_Output.csv
+2020-09-19 03:56:04,CITADEL-DC01.C137.local,Administrator,1149 - RDP network connection established,EvtxECmd_Output.csv
+2020-09-19 03:56:04,CITADEL-DC01.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:56:04,CITADEL-DC01.C137.local,SYSTEM,4648 - A logon was attempted using explicit credentials (Target: Window Manager\DWM-2),EvtxECmd_Output.csv
+2020-09-19 03:56:04,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137.local\Administrator),EvtxECmd_Output.csv
+2020-09-19 03:56:04,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 03:56:04,CITADEL-DC01.C137.local,SYSTEM,98 - Successful RDP Connections (Path:),EvtxECmd_Output.csv
+2020-09-19 03:56:05,CITADEL-DC01.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 2),EvtxECmd_Output.csv
+2020-09-19 03:56:05,CITADEL-DC01.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-19 03:56:05,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 03:56:07,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 1268),EvtxECmd_Output.csv
+2020-09-19 03:56:15,CITADEL-DC01.C137.local,SYSTEM,403 - Engine state is changed from Available to Stopped (Stopped- Available- NewEngineState=Stopped PreviousEngineState=Available Sequenc),EvtxECmd_Output.csv
+2020-09-19 03:56:56,CITADEL-DC01.C137.local,LocalSystem,7045 - A new service was installed in the system (Name: pmhrio),EvtxECmd_Output.csv
+2020-09-19 04:36:03,CITADEL-DC01.C137.local,Administrator,41 - RDP Begin session arbitration (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 04:36:03,CITADEL-DC01.C137.local,Administrator,4648 - A logon was attempted using explicit credentials (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 04:36:03,CITADEL-DC01.C137.local,Administrator,4768 - A Kerberos authentication ticket (TGT) was requested (Target: C137\Administrator),EvtxECmd_Output.csv
+2020-09-19 04:36:03,CITADEL-DC01.C137.local,Administrator,4769 - A Kerberos service ticket was requested (Target: C137.LOCAL\Administrator@C137.LOCAL),EvtxECmd_Output.csv
+2020-09-19 04:36:04,CITADEL-DC01.C137.local,Administrator,21 - Remote Desktop Services: Session logon succeeded (Session ID: 1),EvtxECmd_Output.csv
+2020-09-19 04:36:04,CITADEL-DC01.C137.local,Administrator,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-19 04:36:05,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 04:36:06,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3760),EvtxECmd_Output.csv
+2020-09-19 04:36:15,CITADEL-DC01.C137.local,SYSTEM,403 - Engine state is changed from Available to Stopped (Stopped- Available- NewEngineState=Stopped PreviousEngineState=Available Sequenc),EvtxECmd_Output.csv
+2020-09-19 04:37:43,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2764),EvtxECmd_Output.csv
+2020-09-19 04:39:59,CITADEL-DC01.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: AccessData Driver),EvtxECmd_Output.csv
+2020-09-19 04:44:51,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 04:46:05,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 04:46:07,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2264),EvtxECmd_Output.csv
+2020-09-19 04:51:46,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 3056),EvtxECmd_Output.csv
+2020-09-19 04:51:47,CITADEL-DC01.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2056),EvtxECmd_Output.csv
+2020-09-19 05:08:15,DESKTOP-SDN1RPT.C137.local,ricksanchez,41 - RDP Begin session arbitration (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-19 05:08:15,DESKTOP-SDN1RPT.C137.local,ricksanchez,4648 - A logon was attempted using explicit credentials (Target: C137\ricksanchez),EvtxECmd_Output.csv
+2020-09-19 05:08:16,DESKTOP-SDN1RPT.C137.local,ricksanchez,21 - Remote Desktop Services: Session logon succeeded (Session ID: 2),EvtxECmd_Output.csv
+2020-09-19 05:08:16,DESKTOP-SDN1RPT.C137.local,ricksanchez,22 - Remote Desktop Services: Shell start notification received,EvtxECmd_Output.csv
+2020-09-19 05:08:16,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv
+2020-09-19 05:08:36,DESKTOP-SDN1RPT.C137.local,SYSTEM,15 - Windows Security Center State Changed (Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_SNOOZED.),EvtxECmd_Output.csv
+2020-09-19 05:08:43,DESKTOP-SDN1RPT.C137.local,SYSTEM,403 - Engine state is changed from Available to Stopped (HostApplication=powershell -nop -w hidden -c sleep 0; iex([System.Text.Encoding]),EvtxECmd_Output.csv
+2020-09-19 05:08:43,DESKTOP-SDN1RPT.C137.local,SYSTEM,4104 - Contains contents of scripts run (Path:),EvtxECmd_Output.csv
+2020-09-19 05:08:44,DESKTOP-SDN1RPT.C137.local,SYSTEM,4104 - Contains contents of scripts run (Path:),EvtxECmd_Output.csv
+2020-09-19 05:08:45,DESKTOP-SDN1RPT.C137.local,SYSTEM,4104 - Contains contents of scripts run (Path:),EvtxECmd_Output.csv
+2020-09-19 05:08:59,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: WPD File System driver),EvtxECmd_Output.csv
+2020-09-19 05:09:14,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 8416),EvtxECmd_Output.csv
+2020-09-19 05:09:14,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 05:09:15,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 05:10:39,DESKTOP-SDN1RPT.C137.local,SYSTEM,7045 - A new service was installed in the system (Name: AccessData Driver),EvtxECmd_Output.csv
+2020-09-19 05:14:10,DESKTOP-SDN1RPT.C137.local,SYSTEM,5857 - WMI wmiprvse execution (PID: 2548),EvtxECmd_Output.csv
+2020-09-19 05:18:24,DESKTOP-SDN1RPT.C137.local,SYSTEM,4799 - A security-enabled local group membership was enumerated (Target: Builtin\Administrators (S-1-5-32-544)),EvtxECmd_Output.csv

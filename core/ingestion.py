@@ -50,12 +50,19 @@ COLUMN_ALIASES = {
     'Last Modified0x10': 'LastModified0x10',
     'Last Record Change0x10': 'LastRecordChange0x10',
     'Last Access0x10': 'LastAccess0x10',
+    'Last Modified0x30': 'LastModified0x30',
+    'Last Record Change0x30': 'LastRecordChange0x30',
+    'Last Access0x30': 'LastAccess0x30',
     'Zone Id Contents': 'ZoneIdContents',
     'File Size': 'FileSize',
     'Entry Number': 'EntryNumber',
     'In Use': 'InUse',
     'Parent Entry Number': 'ParentEntryNumber',
-    # LNK
+    # LNK & JumpLists
+    'Source Created': 'SourceCreated',
+    'Source Modified': 'SourceModified',
+    'Source Accessed': 'SourceAccessed',
+    'Tracker Created On': 'TrackerCreatedOn',
     'Target Created': 'TargetCreated',
     'Target Modified': 'TargetModified',
     'Target Accessed': 'TargetAccessed',
@@ -63,6 +70,7 @@ COLUMN_ALIASES = {
     'Local Path': 'LocalPath',
     'Network Path': 'NetworkPath',
     'Common Path': 'CommonPath',
+    'Command Line Arguments': 'CommandLineArguments',
     'File Attributes': 'FileAttributes',
     'Volume Serial Number': 'VolumeSerialNumber',
     'Drive Type': 'DriveType',
@@ -270,12 +278,14 @@ keep_cols = [
     'EntryNumber', 'InUse', 'ParentEntryNumber', 'ParentPath', 'FileName', 'Extension',
     'FileSize', 'IsDirectory', 'HasAds', 'IsAds', 'SI<FN', 'uSecZeros', 'Copied',
     'SiFlags', 'Created0x10', 'LastModified0x10', 'LastRecordChange0x10', 'LastAccess0x10',
+    'Created0x30', 'LastModified0x30', 'LastRecordChange0x30', 'LastAccess0x30',
     'ZoneIdContents',
 
-    # LNK
+    # LNK & JumpList Interaction Metadata
+    'SourceCreated', 'SourceModified', 'SourceAccessed', 'TrackerCreatedOn',
     'TargetCreated', 'TargetModified', 'TargetAccessed', 'WorkingDirectory',
     'FileAttributes', 'VolumeSerialNumber', 'DriveType', 'VolumeLabel', 'NetworkPath',
-    'CommonPath', 'LocalPath', 'Arguments', 'TargetIDAbsolutePath',
+    'CommonPath', 'LocalPath', 'Arguments', 'CommandLineArguments', 'TargetIDAbsolutePath',
     'MachineID', 'MachineMACAddress', 'MACVendor', 'RelativePath',
 
     # Prefetch
@@ -313,7 +323,7 @@ keep_cols = [
 ]
 
 
-def parse_csv_file(file_path, threat_regex=None, enable_filter=True, return_debug=False, case_context=None, global_start=None, global_end=None):
+def parse_csv_file(file_path, threat_regex=None, enable_filter=True, return_debug=False, case_context=None, global_start=None, global_end=None, original_filename=None):
     """Parse a forensic CSV/TSV using multi-threaded Polars with encoding & auto-delimiter detection."""
     try:
         # Auto-detect delimiter from first line (check for tabs or semicolons vs commas)
@@ -381,24 +391,57 @@ def parse_csv_file(file_path, threat_regex=None, enable_filter=True, return_debu
                 detected_source = source
                 break
 
-        candidate_time_cols = [
+        default_time_cols = [
             'VolumeIDLastWriteTimestamp', 'FileIDLastWriteTimestamp', 'FileKeyLastWriteTimestamp',
             'LastWriteTimestamp', 'LastWriteTime', 'ModifiedTime', 'NameKeyLastWrite', 'ParametersKeyLastWrite',
-            'OpenedOn', 'ExtensionLastOpened', 'LastExecuted', 'TimeCreated', 'TargetCreated', 'TargetModified',
-            'TargetAccessed', 'LastRun', 'RunTime', 'LastModifiedTimeUTC', 'CreatedOn', 'ModifiedOn', 'AccessedOn',
-            'FirstInteracted', 'LastInteracted', 'LinkDate', 'Created', 'LastModified', 'LastModifiedStore',
+            'OpenedOn', 'ExtensionLastOpened', 'LastExecuted', 'TimeCreated', 'SourceModified', 'TrackerCreatedOn',
+            'TargetCreated', 'TargetModified', 'TargetAccessed', 'LastRun', 'RunTime', 'LastModifiedTimeUTC',
+            'CreatedOn', 'ModifiedOn', 'AccessedOn', 'FirstInteracted', 'LastInteracted', 'LinkDate', 'Created',
+            'LastModified', 'LastModifiedStore', 'SourceCreated', 'SourceAccessed',
             'Created0x10', 'Created0x30', 'LastModified0x10', 'LastModified0x30', 'LastRecordChange0x10',
             'LastRecordChange0x30', 'LastAccess0x10', 'LastAccess0x30', 'InstallDateEpoch_a', 'InstallDateEpoch_b',
             'Timestamp', 'Date'
         ]
 
+        # Source-aware timestamp priority (per Knowledge.yaml ARTIFACT_INTERACTION_TIMESTAMPS_AND_TIMEZONE_AUDIT):
+        # For JumpLists and LNK shortcuts, prioritize user/attacker shortcut interaction timestamps
+        # (LastModified / SourceModified / TrackerCreatedOn) over TargetCreated (when target binary/file was originally compiled).
+        if detected_source in ('jumplist_auto', 'jumplist_custom', 'lnk', 'lnk_relative'):
+            priority_cols = [
+                'LastModified', 'SourceModified', 'TrackerCreatedOn', 'SourceCreated',
+                'SourceAccessed', 'TargetModified', 'TargetAccessed', 'TargetCreated'
+            ]
+            candidate_time_cols = priority_cols + [c for c in default_time_cols if c not in priority_cols]
+        elif detected_source == 'mft':
+            priority_cols = [
+                'Created0x10', 'LastModified0x10', 'LastRecordChange0x10',
+                'Created0x30', 'LastModified0x30', 'LastRecordChange0x30',
+                'LastAccess0x10', 'LastAccess0x30'
+            ]
+            candidate_time_cols = priority_cols + [c for c in default_time_cols if c not in priority_cols]
+        else:
+            candidate_time_cols = default_time_cols
+
         available_time_cols = [c for c in candidate_time_cols if c in df.columns]
         if available_time_cols:
+            invalid_epoch_prefixes = ("1970-01-01", "1969-12-31", "0000-00-00", "1601-01-01")
+            coalesce_exprs = []
+            for c in available_time_cols:
+                s_expr = pl.col(c).cast(pl.String).str.strip_chars()
+                coalesce_exprs.append(
+                    pl.when(
+                        (s_expr == "")
+                        | (s_expr.str.to_lowercase().is_in(["n/a", "na", "null", "none"]))
+                        | s_expr.str.starts_with(invalid_epoch_prefixes[0])
+                        | s_expr.str.starts_with(invalid_epoch_prefixes[1])
+                        | s_expr.str.starts_with(invalid_epoch_prefixes[2])
+                        | s_expr.str.starts_with(invalid_epoch_prefixes[3])
+                    )
+                    .then(None)
+                    .otherwise(s_expr)
+                )
             df = df.with_columns(
-                pl.coalesce([
-                    pl.when(pl.col(c).cast(pl.String).str.strip_chars() == "").then(None).otherwise(pl.col(c).cast(pl.String))
-                    for c in available_time_cols
-                ]).fill_null("N/A").alias('Standardized_Time')
+                pl.coalesce(coalesce_exprs).fill_null("N/A").alias('Standardized_Time')
             )
         else:
             # Synthetic Timestamp Fallback: Assign "N/A" timestamp so data is NEVER dropped
@@ -446,7 +489,8 @@ def parse_csv_file(file_path, threat_regex=None, enable_filter=True, return_debu
                 case_id=active_case_id,
                 file_path=file_path,
                 df=full_df,
-                artifact_type=detected_source or "UNKNOWN"
+                artifact_type=detected_source or "UNKNOWN",
+                original_filename=original_filename
             )
         except Exception as ledger_err:
             full_df = df.clone()
@@ -583,11 +627,23 @@ def chunk_logs_to_memory_batches(df: pl.DataFrame, filename="Unknown", max_chars
                 break
 
         if not host_val:
-            # Try extracting hostname from filename if filename contains hostname pattern (e.g. CITADEL-DC01_LECmd.csv)
-            f_match = re.search(r'([a-zA-Z0-9\-_\.]{3,35})_(?:LECmd|PECmd|RECmd|EvtxECmd|MFTECmd|AutomaticDestinations|CustomDestinations|Output)', filename, re.IGNORECASE)
+            # Strip temporary upload_<hex>_ prefix if present
+            clean_fname = re.sub(r'^upload_[0-9a-fA-F]{6,12}_', '', filename)
+            # Extract hostname prefix from filename (e.g. CITADEL-DC01_LECmd.csv), rejecting ANY numeric KAPE timestamp prefix
+            f_match = re.search(
+                r'^([a-zA-Z0-9\-_\.]{3,45})_(?:LECmd|PECmd|RECmd|EvtxECmd|MFTECmd|AutomaticDestinations|CustomDestinations|Amcache|AppCompatCache|UsrClass|NTUSER|Output)',
+                clean_fname,
+                re.IGNORECASE
+            )
             if f_match:
                 candidate = f_match.group(1).strip()
-                if candidate.lower() not in ["20260731162356", "20260731162429", "20260731162425", "output", "export"]:
+                cand_low = candidate.lower()
+                if (
+                    not candidate.isdigit()
+                    and not re.match(r'^\d{8,16}(?:_\w+)?$', candidate)
+                    and cand_low not in {"output", "export", "kape", "triage", "batch", "administrator", "default", "public"}
+                    and re.search(r'[a-zA-Z]', candidate)
+                ):
                     host_val = candidate
 
         ev_id = row.get('evidence_id') or row.get('EvidenceID')
@@ -711,7 +767,16 @@ def ingest_forensic_evidence(file_obj, file_name, is_upload=True, threat_regex=N
         target_path = getattr(file_obj, 'name', str(file_obj))
 
     try:
-        full_df, filtered_df, debug_info = parse_csv_file(target_path, threat_regex=threat_regex, enable_filter=enable_prefilter, return_debug=True, case_context=case_context, global_start=global_start, global_end=global_end)
+        full_df, filtered_df, debug_info = parse_csv_file(
+            target_path,
+            threat_regex=threat_regex,
+            enable_filter=enable_prefilter,
+            return_debug=True,
+            case_context=case_context,
+            global_start=global_start,
+            global_end=global_end,
+            original_filename=file_name
+        )
         if full_df is None or full_df.is_empty():
             dbg = debug_info if debug_info else {'filename': file_name, 'summary': f"ℹ️ `{file_name}`: 0 data rows in file (empty export)."}
             dbg['summary'] = f"ℹ️ `{file_name}`: 0 data rows in file (empty export file)."
@@ -737,25 +802,49 @@ def ingest_forensic_evidence(file_obj, file_name, is_upload=True, threat_regex=N
             # Phase 2 auto-detection: Use detected category directly
             category = detected_cat if detected_cat else 'evtx'
         
-        # STRICT COLUMN PRUNING: Slash LLM payload bloat by dropping noise columns from CSV exports
+        # STRICT COLUMN PRUNING: Drop unused metadata bloat while retaining ALL forensic path, timestamp, provider, and anomaly columns
         if category == 'evtx':
-            evtx_keep = ['Standardized_Time', 'TimeCreated', 'EventId', 'Channel', 'Computer', 'MapDescription', 'Map Description', 'UserName', 'RemoteHost', 'PayloadData1', 'PayloadData2', 'PayloadData3', 'ExecutableInfo', 'SourceFile']
+            evtx_keep = [
+                'Standardized_Time', 'TimeCreated', 'EventId', 'Channel', 'Provider', 'Computer',
+                'MapDescription', 'Map Description', 'UserName', 'RemoteHost',
+                'PayloadData1', 'PayloadData2', 'PayloadData3', 'PayloadData4',
+                'ExecutableInfo', 'SourceFile'
+            ]
             avail = [c for c in evtx_keep if c in filtered_df.columns]
             if avail: filtered_df = filtered_df.select(avail)
         elif category == 'mft':
-            mft_keep = ['Standardized_Time', 'ParentPath', 'FileName', 'Extension', 'FileSize', 'IsDirectory', 'InUse']
+            mft_keep = [
+                'Standardized_Time', 'ParentPath', 'FileName', 'Extension', 'FileSize',
+                'IsDirectory', 'InUse', 'SI<FN', 'uSecZeros', 'Copied',
+                'Created0x10', 'Created0x30', 'LastModified0x10', 'LastRecordChange0x10',
+                'HasAds', 'ZoneIdContents', 'SourceFile'
+            ]
             avail = [c for c in mft_keep if c in filtered_df.columns]
             if avail: filtered_df = filtered_df.select(avail)
         elif category in ['lnk', 'jumplist', 'lnk_jumplist']:
-            lnk_keep = ['Standardized_Time', 'LocalPath', 'NetworkPath', 'WorkingDirectory', 'CommandLineArguments', 'MachineID']
+            lnk_keep = [
+                'Standardized_Time', 'LastModified', 'SourceModified', 'TargetCreated', 'TargetModified', 'TargetAccessed',
+                'TargetIDAbsolutePath', 'LocalPath', 'CommonPath', 'RelativePath', 'NetworkPath', 'Path',
+                'WorkingDirectory', 'Arguments', 'CommandLineArguments', 'AppIdDescription', 'EntryName',
+                'MachineID', 'SourceFile'
+            ]
             avail = [c for c in lnk_keep if c in filtered_df.columns]
             if avail: filtered_df = filtered_df.select(avail)
         elif category in ['registry', 'shellbags', 'registry_shellbags']:
-            reg_keep = ['Standardized_Time', 'HivePath', 'KeyPath', 'ValueName', 'ValueData', 'BagPath', 'LastWriteTimestamp', 'LastInteracted', 'BatchKeyPath']
+            reg_keep = [
+                'Standardized_Time', 'Category', 'Description', 'HivePath', 'KeyPath', 'BatchKeyPath',
+                'ValueName', 'BatchValueName', 'ValueData', 'Value', 'BagPath', 'AbsolutePath',
+                'ImagePath', 'ProgramName', 'TargetName', 'App', 'DisplayName', 'StartMode',
+                'LastWriteTimestamp', 'LastInteracted', 'ModifiedTime', 'SourceFile'
+            ]
             avail = [c for c in reg_keep if c in filtered_df.columns]
             if avail: filtered_df = filtered_df.select(avail)
         elif category in ['execution', 'prefetch', 'amcache', 'shimcache']:
-            exec_keep = ['Standardized_Time', 'ExecutableName', 'LastRun', 'RunCount', 'FullPath', 'SHA1', 'ProgramName', 'Path', 'Executed']
+            exec_keep = [
+                'Standardized_Time', 'ExecutableName', 'LastRun', 'RunCount', 'FullPath', 'SHA1',
+                'ProgramName', 'FileDescription', 'ProductName', 'Path', 'Executed',
+                'SourceFilename', 'SourceFile'
+            ]
             avail = [c for c in exec_keep if c in filtered_df.columns]
             if avail: filtered_df = filtered_df.select(avail)
         

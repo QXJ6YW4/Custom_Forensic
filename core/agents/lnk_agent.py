@@ -106,24 +106,58 @@ def parse_lnk_line_python(line: str) -> Optional[Dict[str, Any]]:
     if csv_match:
         source_csv = csv_match.group(1).strip()
 
-    # 4. Extract Target Path (Prioritize TargetIDAbsolutePath, then LocalPath/NetworkPath)
+    # 4. Extract Target Path (Prioritize TargetIDAbsolutePath, LocalPath+CommonPath, NetworkPath, Path, and Arguments)
     target_path = "N/A"
-    field_path_match = re.search(
-        r'(?:TargetIDAbsolutePath|TargetID|LocalPath|NetworkPath|TargetPath|Target|CommonPath|Path)[:=]\s*([a-zA-Z]:\\[^|,\r\n]+|\\\\[^|,\r\n]+)', 
-        line_str, 
-        re.IGNORECASE
-    )
-    if field_path_match:
-        target_path = field_path_match.group(1).strip(' "\'\t')
+    tid_m = re.search(r'TargetIDAbsolutePath[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+    local_m = re.search(r'LocalPath[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+    common_m = re.search(r'CommonPath[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+    net_m = re.search(r'NetworkPath[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+    arg_m = re.search(r'(?:CommandLineArguments|Arguments)[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+
+    def _clean_p(val: str) -> str:
+        v = val.strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in ('"', "'"):
+            v = v[1:-1].strip()
+        v = re.sub(r'^(?:This PC|My Computer)[\\/]+', '', v, flags=re.IGNORECASE)
+        return "" if v.lower() in ("", "n/a", "na", "none", "null") else v
+
+    tid_val = _clean_p(tid_m.group(1)) if tid_m else ""
+    local_val = _clean_p(local_m.group(1)) if local_m else ""
+    common_val = _clean_p(common_m.group(1)) if common_m else ""
+    net_val = _clean_p(net_m.group(1)) if net_m else ""
+    arg_val = _clean_p(arg_m.group(1)) if arg_m else ""
+
+    if local_val and common_val and common_val.lower() not in local_val.lower():
+        target_path = local_val.rstrip('\\/') + '\\' + common_val.lstrip('\\/')
+    elif local_val and (not tid_val or "@shell32.dll" in tid_val.lower()):
+        target_path = local_val
+    elif tid_val and (':' in tid_val or '\\' in tid_val) and not re.search(r'@shell32\.dll(?:\s|$)', tid_val, re.IGNORECASE):
+        target_path = tid_val
+    elif local_val:
+        target_path = local_val
+    elif net_val:
+        target_path = net_val
+    elif common_val:
+        target_path = common_val
     else:
-        # Check for TargetIDAbsolutePath without drive letter prefix if any
-        tid_match = re.search(r'TargetIDAbsolutePath[:=]\s*([^|,\r\n]+)', line_str, re.IGNORECASE)
-        if tid_match and len(tid_match.group(1).strip()) > 3:
-            target_path = tid_match.group(1).strip(' "\'\t')
+        field_path_match = re.search(
+            r'(?:TargetPath|Target|Path)[:=]\s*([a-zA-Z]:\\[^|\r\n]+|\\\\[^|\r\n]+)',
+            line_str,
+            re.IGNORECASE
+        )
+        if field_path_match:
+            cand_p = _clean_p(field_path_match.group(1))
+            if "sourcefile" not in line_str[:field_path_match.start()][-15:].lower():
+                target_path = cand_p
+        elif tid_val:
+            target_path = tid_val
         else:
             raw_path_match = re.search(r'([a-zA-Z]:\\(?:[^<>:"/\\|?*\r\n]+\\)*[^<>:"/\\|?*\r\n]+|\\\\[^<>:"/\\|?*\r\n]+\\(?:[^<>:"/\\|?*\r\n]+\\)*[^<>:"/\\|?*\r\n]+)', line_str)
             if raw_path_match:
-                target_path = raw_path_match.group(1).strip(' "\'\t')
+                target_path = _clean_p(raw_path_match.group(1))
+
+    if arg_val and target_path != "N/A":
+        target_path = f"{target_path} {arg_val}"
 
     # 5. Extract User Account
     user = "N/A"
@@ -234,9 +268,36 @@ def run_lnk_jumplist_agent(batch_text: str, map_llm, case_context: str = "", pla
     context_injection = f"CRITICAL CASE TIMEFRAME & INTELLIGENCE:\n{case_context}\n" if case_context else ""
     chain = LNK_PROMPT | map_llm
 
-    return str(chain.invoke({
+    llm_out = str(chain.invoke({
         "context": structured_events,
         "context_injection": context_injection,
         "playbook_text": playbook_text,
         "sigma_rules": sigma_rules
-    }))
+    })).strip()
+
+    # Ground Rule 2 Anti-Collapse Guard: If pre_filter_lnk_events extracted authentic LNK/JumpList events
+    # but a lightweight 3B sub-agent collapsed to 'No anomalous domain activity recorded.' or omitted blocks,
+    # append deterministic structured blocks so zero file-access artifacts are dropped.
+    if "#### " not in llm_out or "no anomalous domain activity" in llm_out.lower():
+        fallback_blocks = []
+        for line in structured_events.splitlines():
+            m = re.match(
+                r'^\[(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\]\s*Host:\s*([^|]+)\|\s*User:\s*([^|]+)\|\s*Target:\s*([^|]+)\|\s*Rule:\s*([^|]+)\|\s*Source_CSV_File:\s*([^|]+)',
+                line.strip()
+            )
+            if m:
+                ts_v, h_v, u_v, tgt_v, rule_v, csv_v = [g.strip() for g in m.groups()]
+                if tgt_v and tgt_v != "N/A":
+                    fallback_blocks.append(
+                        f"#### {ts_v}\n"
+                        f"**Computer:** {h_v}\n"
+                        f"**User:** {u_v}\n"
+                        f"**TargetIDAbsolutePath:** {tgt_v}\n"
+                        f"**Exact Target File Path / Local Path / UNC Network Share:** {tgt_v}\n"
+                        f"**Matched Rule:** {rule_v}\n"
+                        f"**Source CSV File:** {csv_v}"
+                    )
+        if fallback_blocks:
+            return "\n\n".join(fallback_blocks)
+
+    return llm_out

@@ -228,7 +228,36 @@ DFIR_DETECTION_HEURISTICS:
 
 
   # =========================================================================
-  # 9. ACTIVE LEARNING & USER-VERIFIED FALSE POSITIVES (CONSTANT IMPROVEMENT)
+  # 9. CHANNEL-SCOPED EVENT DISAMBIGUATION & SERVICE ANOMALY HEURISTICS
+  # =========================================================================
+  CHANNEL_SCOPED_EVENT_DISAMBIGUATION:
+  - SECURITY_1102_ONLY: EID:1102 indicates 'The audit log was cleared' (MITRE T1070.001) ONLY when Channel is `Security` (Provider `Microsoft-Windows-Eventlog`).
+  - RDPCLIENT_1102_LATERAL: EID:1102 in `Microsoft-Windows-TerminalServices-RDPClient/Operational` ('RDP client has initiated a multi-transport connection to the server') records OUTBOUND RDP lateral movement to a target IP address (MITRE T1021.001) and MUST NEVER be classified as audit log clearing!
+  - RDPCLIENT_1024_LATERAL: EID:1024 in `Microsoft-Windows-TerminalServices-RDPClient/Operational` ('RDP Client is trying to connect to the server') records OUTBOUND RDP lateral movement targeting a destination hostname (MITRE T1021.001).
+  - SYSTEM_104_VS_RDP_TIMEZONE: EID:104 in `System` (`Microsoft-Windows-Eventlog`, 'log file was cleared') indicates log clearing (MITRE T1070.001), whereas EID:104 containing `TimeZoneBias` in TerminalServices channels records the connecting RDP client's UTC timezone offset and MUST NEVER be classified as log clearing.
+
+  SERVICE_INSTALLATION_ANOMALIES:
+  - MALICIOUS_SERVICE_PATTERNS: Flag EID:7045 / EID:4697 service installations as CRITICAL (MITRE T1543.003 / T1569.002) when the Service Name is a random 4-8 character lowercase string (`^[a-z]{4,8}$`, characteristic of Metasploit/Meterpreter/CobaltStrike temporary service modules), `PSEXESVC`, or a masquerading updater/utility name running an unsigned binary from `System32\`, `Downloads\`, `Temp\`, `Users\Public\`, `ProgramData\`, or invoking `%COMSPEC%`, `cmd.exe`, `powershell.exe`, `-nop`, `-w hidden`, `FromBase64String`, or `iex`.
+  - BASELINE_SERVICE_PREFIXES: ["VMware", "Microsoft ", "Intel(R)", "vSockets", "Memory Control Driver", "vm3dmp", "AccessData Driver", "WPD File System driver", "Printer Extensions", "Active Directory Domain Services", "DNS Server", "DFS Namespace", "Intersite Messaging", "Kerberos Key Distribution Center", "File Replication", "DS Role Server", "Google", "Mozilla"]
+  - BASELINE_OS_AND_INSTALLER_BINARIES: ["vcredist_x64.exe", "vcredist_x86.exe", "vc_redist.x64.exe", "vc_redist.x86.exe", "mpsigstub.exe", "onedrive.exe", "onedrivesetup.exe", "vmtoolsd.exe", "vm3dservice.exe", "vgauthservice.exe", "setup.exe", "tiworker.exe", "trustedinstaller.exe", "svchost.exe", "runtimebroker.exe", "dllhost.exe", "taskhostw.exe", "backgroundtransferhost.exe", "backgroundtaskhost.exe", "securityhealthhost.exe", "securityhealthsystray.exe", "sppsvc.exe", "audiodg.exe", "consent.exe", "conhost.exe", "searchindexer.exe", "wmiprvse.exe", "mobsync.exe"]
+  - FORENSIC_RESPONDER_TOOLS: ["FTK Imager.exe", "FTK IMAGER.EXE", "AccessData", "KAPE.exe", "winpmem", "DumpIt.exe", "MagnetRAMCapture", "ad_driver.sys"]
+
+  BRUTE_FORCE_TO_COMPROMISE_CORRELATION:
+  - BREACH_CONFIRMATION: When >= 5 EID:4625 failed logon attempts targeting an account are followed within 30 minutes on the same host by EID:4624 (Logon Type 10 or 3), EID:1149, or LocalSessionManager EID:21 / EID:22 for the same account, classify as CONFIRMED BRUTE-FORCE BREACH (T1110 -> T1078 / T1021.001).
+  - REMOTE_HOST_EXTRACTION: Parse `RemoteHost`, `IpAddress`, and `SourceNetworkAddress` fields for both attacker workstation names and IPv4 addresses (including combined formats like `hostname (1.2.3.4)` or `workstation (-)`).
+
+  OS_BUILD_AND_HOST_RENAME_BASELINE:
+  - PRE_RENAME_DETECTION: Default Windows installation hostnames (`WIN-*`, `MINWINPC`) exhibiting initial OS setup / Sysprep / `dcpromo` events (`defaultuser0`, `WDAGUtilityAccount`, `krbtgt` creation, `EID:4781` rename) whose domain/machine SID (`S-1-5-21-*`) matches a subsequently active canonical host and whose activity ends before the intrusion window represent Pre-Rename / OS Provisioning Baseline Identity rather than separate compromised victims.
+
+  ARTIFACT_INTERACTION_TIMESTAMPS_AND_TIMEZONE_AUDIT:
+  - JUMPLIST_LNK_TIMESTAMP_PRIORITY: For JumpLists (`AutomaticDestinations`, `CustomDestinations`) and LNK files (`LECmd`), prioritize `LastModified`, `SourceModified`, and `TrackerCreatedOn` (the actual user/attacker shortcut interaction timestamp) over `TargetCreated` (which reflects when a target OS binary like `mstsc.exe` or older document was originally compiled/created). Preserve `TargetIDAbsolutePath`, `CommonPath`, `LocalPath`, `NetworkPath`, and command-line `Arguments` (such as `mstsc.exe /v:"<dest_host>"`).
+  - MFT_TIMESTOMP_AND_STAGING: In `MFTECmd` `$MFT` exports, flag `SI<FN: true` (`$STANDARD_INFORMATION` < `$FILE_NAME`) or `uSecZeros: true` on non-OS user/share files as High-Confidence Anti-Forensic Timestomping (MITRE T1070.006). Flag staging archives (`.zip`, `.rar`, `.7z`), recent `.lnk` artifacts for deleted archives, and executables moved from `Downloads` (`OpenSavePidlMRU`) into `System32`.
+  - REGISTRY_PERSISTENCE_AND_TIMEZONE: Flag `CurrentVersion\Run` and `RunOnce` values invoking `%COMSPEC%`, `powershell`, `FromBase64String`, or registry key payload cradles (`HKLM:Software\...`). Audit `ControlSet*\Control\TimeZoneInformation` (`TimeZoneKeyName`) and RDP `EID:104` `TimeZoneBias` to surface host timezone configuration notes without mutating raw UTC evidence timestamps.
+  - HOST_OS_VERSION_ATTRIBUTION: Extract `ProductName`, `CurrentBuild` / `CurrentBuildNumber`, and `DisplayVersion` / `ReleaseId` from `Microsoft\Windows NT\CurrentVersion` in Registry (`RECmd`) exports to document each host's exact operating system version under Section 5.
+
+
+  # =========================================================================
+  # 10. ACTIVE LEARNING & USER-VERIFIED FALSE POSITIVES (CONSTANT IMPROVEMENT)
   # =========================================================================
   USER_LEARNED_FALSE_POSITIVES:
   - EXCLUDE_RULE: Suppress rule noise and exclude items verified by examiner below from threat alerts

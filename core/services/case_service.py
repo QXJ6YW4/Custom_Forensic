@@ -54,14 +54,16 @@ class CaseService:
         df: Any,
         artifact_type: str = "UNKNOWN",
         encoding: str = "utf-8",
-        delimiter: str = ","
+        delimiter: str = ",",
+        original_filename: Optional[str] = None
     ) -> List[EvidenceRecord]:
         """
         Populates the Immutable Evidence Ledger from 100% of full_df IMMEDIATELY upon parsing.
         Calculates deterministic IDs: EVID-<sha256_prefix8>-<row_index>
         """
         file_sha256 = self.compute_file_sha256(file_path)
-        filename = os.path.basename(file_path)
+        raw_bname = original_filename or os.path.basename(file_path)
+        filename = re.sub(r'^upload_[0-9a-fA-F]{6,12}_', '', raw_bname)
         file_size = os.path.getsize(file_path) if os.path.exists(file_path) else 0
         now_utc = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
 
@@ -103,45 +105,66 @@ class CaseService:
             record_sha256 = hashlib.sha256(record_sig.encode("utf-8")).hexdigest()
 
             # Extract normalized fields (timestamp, hostname, username, event_id)
-            timestamp_utc = str(row.get("TimeCreated") or row.get("Timestamp") or row.get("Date") or row.get("LinkDate") or "N/A")
+            ts_cand = (
+                row.get("Standardized_Time")
+                or row.get("TimeCreated")
+                or row.get("LastModified")
+                or row.get("SourceModified")
+                or row.get("LastWriteTimestamp")
+                or row.get("LastRun")
+                or row.get("LastModifiedTimeUTC")
+                or row.get("LastInteracted")
+                or row.get("Created0x10")
+                or row.get("Timestamp")
+                or row.get("Date")
+                or row.get("LinkDate")
+            )
+            ts_str = str(ts_cand).strip() if ts_cand is not None else "N/A"
+            if not ts_str or ts_str.lower() in ("none", "null", "nan") or ts_str.startswith(("1970-01-01", "1969-12-31", "0000-00-00", "1601-01-01")):
+                timestamp_utc = "N/A"
+            else:
+                timestamp_utc = ts_str
+
             hostname = str(row.get("Computer") or row.get("MachineID") or row.get("Hostname") or row.get("Host") or "N/A")
-            
-            # Robust forensic user extraction
-            EXCLUSIONS = {
-                'system', 'local service', 'network service', 'n/a', 'target', 'user', 'member',
-                'dwm-1', 'dwm-2', 'dwm-3', 'umfd-0', 'umfd-1', 'none', 'null', 'local', 'service',
-                'anonymous logon', 'interactive', 'defaultaccount', 'defaultuser0', 'wdagutilityaccount',
-                'administrators', 'users', 'guests', 'iis_iusrs', 'dnsadmins', '-'
-            }
-            username = "N/A"
-            for u_field in ["TargetUserName", "SubjectUserName", "UserName", "User", "AccountName", "Account"]:
-                val = row.get(u_field)
-                if val and str(val).strip() not in ["", "-", "-\\-", "\\", "N/A", "null", "None"]:
-                    clean_u = str(val).split("\\")[-1].split(" (")[0].strip()
-                    if clean_u and clean_u.lower() not in EXCLUSIONS and not clean_u.endswith("$"):
-                        username = clean_u
-                        break
-
-            if username == "N/A":
-                for p_key in ["PayloadData1", "PayloadData2", "PayloadData3", "PayloadData4", "PayloadData5", "PayloadData6"]:
-                    pval = str(row.get(p_key) or "")
-                    u_m = re.search(r'(?:Target|User|Account|MemberName|Subject|UserName|TargetUserName)[:=]\s*["\'\s\\]*(?:[a-zA-Z0-9._-]+[\\/]+)?([a-zA-Z0-9._-]+)', pval, re.I)
-                    if u_m:
-                        cand = u_m.group(1).strip()
-                        if cand.lower() not in EXCLUSIONS and not cand.endswith("$"):
-                            username = cand
-                            break
-
-            if username == "N/A":
-                # Check user profile folder in raw data
-                path_match = re.search(r'[/\\]Users[/\\]([a-zA-Z0-9._-]+)', raw_record_json, re.I)
-                if path_match:
-                    cand_p = path_match.group(1).strip()
-                    if cand_p.lower() not in ['public', 'default', 'all users'] and cand_p.lower() not in EXCLUSIONS:
-                        username = cand_p
+            if hostname in ("None", "null", ""):
+                hostname = "N/A"
 
             event_id_val = row.get("EventId") or row.get("EventID") or row.get("event_id") or row.get("Event_ID") or row.get("EID") or row.get("EventCode")
-            event_id = str(event_id_val) if event_id_val else None
+            event_id = str(event_id_val) if event_id_val is not None and str(event_id_val).strip() not in ("", "None", "null") else None
+
+            # Enforce Ground Rule EVTX Account Role Extraction when EventId is present
+            username = "N/A"
+            if event_id and event_id.isdigit():
+                from core.utils import extract_evtx_account_roles
+                line_repr = f"EventID: {event_id} | UserName: {row.get('UserName') or ''} | PayLoadData1: {row.get('PayloadData1') or ''}"
+                roles = extract_evtx_account_roles(line_repr, event_id=int(event_id))
+                p_u = roles.get("primary_user", "N/A")
+                if p_u and p_u != "N/A":
+                    username = p_u
+
+            if username == "N/A":
+                # Robust forensic user extraction for non-EVTX artifacts
+                EXCLUSIONS = {
+                    'system', 'local service', 'network service', 'n/a', 'target', 'user', 'member',
+                    'dwm-1', 'dwm-2', 'dwm-3', 'umfd-0', 'umfd-1', 'none', 'null', 'local', 'service',
+                    'anonymous logon', 'interactive', 'defaultaccount', 'defaultuser0', 'wdagutilityaccount',
+                    'administrators', 'users', 'guests', 'iis_iusrs', 'dnsadmins', '-'
+                }
+                for u_field in ["TargetUserName", "SubjectUserName", "UserName", "User", "AccountName", "Account"]:
+                    val = row.get(u_field)
+                    if val and str(val).strip() not in ["", "-", "-\\-", "\\", "N/A", "null", "None"]:
+                        clean_u = str(val).split("\\")[-1].split(" (")[0].strip()
+                        if clean_u and clean_u.lower() not in EXCLUSIONS and not clean_u.endswith("$"):
+                            username = clean_u
+                            break
+
+                if username == "N/A":
+                    # Check user profile folder in raw data (e.g. C:\Users\Administrator\NTUSER.DAT)
+                    path_match = re.search(r'[/\\]Users[/\\]([a-zA-Z0-9._-]+)', raw_record_json, re.I)
+                    if path_match:
+                        cand_p = path_match.group(1).strip()
+                        if cand_p.lower() not in ['public', 'default', 'all users'] and cand_p.lower() not in EXCLUSIONS:
+                            username = cand_p
 
             norm_fields = {
                 "timestamp_utc": timestamp_utc,

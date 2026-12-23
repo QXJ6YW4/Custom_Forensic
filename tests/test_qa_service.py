@@ -59,6 +59,30 @@ class TestForensicQAService(unittest.TestCase):
         self.assertIn("Administrator", ans)
         self.assertIn("mortysmith", ans)
 
+    def test_conclusion_and_attack_path_query(self):
+        """Verify that asking about conclusion, what happened, or how happened provides a descriptive reconstruction."""
+        report_sample = (
+            "## 6. Strategic Recommendations & Evidence Gaps\n1. Invalidate TGTs\n\n"
+            "## 7. Investigative Conclusion & Attack Reconstruction\n"
+            "### 7.1. Incident Conclusion: What Happened\n"
+            "Digital forensics investigation confirms hands-on-keyboard intrusion across domain infrastructure.\n\n"
+            "### 7.2. Attack Vector & Technical Mechanics: How It Happened\n"
+            "1. Phase 1: Initial Access & Authentication Attacks (Password Spraying via EvtxECmd)\n"
+            "2. Phase 2: Privilege Escalation & Persistence\n"
+            "3. Phase 3: Workstation Traversal & Document Reconnaissance\n"
+            "4. Phase 4: Process Execution & System Utilities\n"
+            "5. Phase 5: Defense Evasion & Anti-Forensic Tampering (EID 1102)\n"
+        )
+        ans, sources = self.qa.answer_question(
+            query="What is the conclusion of the investigation? What happened and how it happened?",
+            active_report_text=report_sample,
+            model_name="non_existent_model_for_deterministic_fallback"
+        )
+        self.assertIn("Phase 1: Initial Access", ans)
+        self.assertIn("Phase 2: Privilege Escalation", ans)
+        self.assertIn("Phase 5: Defense Evasion", ans)
+        self.assertIn("EvtxECmd", ans)
+
 
 if __name__ == "__main__":
     unittest.main()

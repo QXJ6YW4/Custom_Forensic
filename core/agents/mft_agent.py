@@ -101,11 +101,24 @@ def parse_mft_line_python(line: str) -> Optional[Dict[str, Any]]:
     if csv_match:
         source_csv = csv_match.group(1).strip()
 
-    # 4. Extract File Path
+    # 4. Extract File Path (Supports MFTECmd ParentPath + FileName with spaces, UNC shares, and relative .\\ paths)
     file_path = "N/A"
-    fp_match = re.search(r'([a-zA-Z]:\\[^\s,;|"]+|\\\\[^\s,;|"]+)', line_str, re.IGNORECASE)
-    if fp_match:
-        file_path = fp_match.group(1)
+    pp_m = re.search(r'ParentPath[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+    fn_m = re.search(r'FileName[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+    if fn_m:
+        fn_val = fn_m.group(1).strip(' "\'\t')
+        pp_val = pp_m.group(1).strip(' "\'\t') if pp_m else ""
+        if pp_val and pp_val.lower() not in ("n/a", "none", "null", "."):
+            pp_clean = re.sub(r'^\.[\\/]+', 'C:\\\\', pp_val)
+            file_path = pp_clean.rstrip('\\/') + '\\' + fn_val.lstrip('\\/')
+        elif fn_val:
+            file_path = fn_val
+    if file_path == "N/A":
+        # Exclude SourceFile field before matching raw paths
+        scrubbed = re.sub(r'SourceFile[:=]\s*[^|\r\n]+', '', line_str, flags=re.IGNORECASE)
+        fp_match = re.search(r'([a-zA-Z]:\\[^|"\r\n]+|\\\\[^|"\r\n]+|\.\\[^|"\r\n]+)', scrubbed, re.IGNORECASE)
+        if fp_match:
+            file_path = fp_match.group(1).strip()
 
     return {
         "dt_obj": dt_obj,
@@ -134,7 +147,9 @@ def pre_filter_mft_events(batch_text: str, case_context: str = "", playbook_text
         (r":zone\.identifier", "ℹ️ [Downloaded File Zone.Identifier ADS]"),
         (r":[\w\.\-]+\.(?:ps1|bat|exe|vbs)\b", "🚨 [Alternate Data Stream Executable Payload]"),
         
-        # Timestomping Heuristic Flags
+        # Timestomping Heuristic Flags (MFTECmd SI<FN boolean column, uSecZeros boolean column, or .0000000 timestamps)
+        (r"si<fn[:=]\s*true", "🚨 [MFT Timestomping Detected: $SI Creation < $FN Creation (MITRE T1070.006)]"),
+        (r"useczeros[:=]\s*true", "⚠️ [MFT Anomaly: SI Fractional Seconds All Zeros - Timestomping Flag]"),
         (r"\.0000000\b", "⚠️ [MFT Anomaly: SI Fractional Seconds All Zeros - Timestomping Flag]"),
         (r"si\s*<\s*fn", "⚠️ [MFT Anomaly: $SI Creation Time < $FILE_NAME Creation Time - Timestomping Flag]")
     ]

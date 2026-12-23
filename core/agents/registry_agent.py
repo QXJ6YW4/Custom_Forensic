@@ -101,11 +101,17 @@ def parse_registry_line_python(line: str) -> Optional[Dict[str, Any]]:
     if csv_match:
         source_csv = csv_match.group(1).strip()
 
-    # 4. Extract Key Path
+    # 4. Extract Key Path & Value Summary (Supports spaces in RECmd / ShellBags paths and values)
     key_path = "N/A"
-    kp_match = re.search(r'(?:KeyPath|Key Path|Key)[:=]\s*["\']?([^\s,;|"]+)', line_str, re.IGNORECASE)
+    kp_match = re.search(r'(?:KeyPath|BatchKeyPath|BagPath|AbsolutePath|Key Path|Key)[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
     if kp_match:
-        key_path = kp_match.group(1)
+        key_path = kp_match.group(1).strip(' "\'\t')
+    vn_match = re.search(r'(?:ValueName|BatchValueName)[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+    vd_match = re.search(r'(?:ValueData|Value|ImagePath|ProgramName|TargetName)[:=]\s*([^|\r\n]+)', line_str, re.IGNORECASE)
+    if vn_match and vn_match.group(1).strip() not in ("", "N/A", "None"):
+        key_path = f"{key_path} [{vn_match.group(1).strip()}]"
+    if vd_match and vd_match.group(1).strip() not in ("", "N/A", "None"):
+        key_path = f"{key_path} = {vd_match.group(1).strip()[:180]}"
 
     return {
         "dt_obj": dt_obj,

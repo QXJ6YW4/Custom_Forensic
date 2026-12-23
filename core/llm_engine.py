@@ -30,16 +30,16 @@ from core.agents import (
 )
 
 def refresh_ollama_connection(
-    model_name="qwen2.5:14b", 
-    embed_model_name="nomic-embed-text", 
+    model_name="qwen3.5:9b-mlx", 
+    embed_model_name="bge-m3:latest", 
     ollama_url="http://127.0.0.1:11434", 
-    map_model_name="qwen2.5-coder:7b",
-    verifier_model_name=""
+    map_model_name="qwen2.5-coder:3b",
+    verifier_model_name="CyberCrew/notmythos-8b:latest"
 ):
     """Establishes connections for asymmetric sub-agent extractions, master synthesis, and verification audit."""
     try:
         if not map_model_name:
-            map_model_name = "qwen2.5-coder:7b"
+            map_model_name = "qwen2.5-coder:3b"
 
         embeddings = OllamaEmbeddings(model=embed_model_name, base_url=ollama_url)
         
@@ -148,20 +148,38 @@ def parse_event_log_entry(line: str) -> dict:
                     event_id = int(part_clean)
                     break
 
-    # Determine Log Channel / Provider
+    # Determine Log Channel / Provider (Prioritize explicit Channel/Provider field over raw substring match)
     channel = "Unknown"
-    if "security" in line_lower:
-        channel = "Security"
-    elif "system" in line_lower:
-        channel = "System"
-    elif "powershell" in line_lower or "4104" in line_lower:
-        channel = "PowerShell"
-    elif "sysmon" in line_lower:
-        channel = "Sysmon"
-    elif "wmi-activity" in line_lower:
-        channel = "WMI-Activity"
-    elif "terminalservices" in line_lower:
-        channel = "TerminalServices"
+    ch_match = re.search(r'["\']?Channel["\']?[:=]\s*["\']?([^|,;"\r\n]+)', line, re.IGNORECASE)
+    if ch_match:
+        ch_val = ch_match.group(1).strip().lower()
+        if ch_val == "security":
+            channel = "Security"
+        elif ch_val == "system":
+            channel = "System"
+        elif "terminalservices" in ch_val or "rdpclient" in ch_val or "rdpcorets" in ch_val or "localsessionmanager" in ch_val:
+            channel = "TerminalServices"
+        elif "powershell" in ch_val:
+            channel = "PowerShell"
+        elif "sysmon" in ch_val:
+            channel = "Sysmon"
+        elif "wmi-activity" in ch_val:
+            channel = "WMI-Activity"
+        else:
+            channel = ch_match.group(1).strip()
+    else:
+        if "terminalservices" in line_lower or "rdpclient" in line_lower or "multi-transport connection" in line_lower:
+            channel = "TerminalServices"
+        elif "security.evtx" in line_lower or "microsoft-windows-security-auditing" in line_lower or "audit log was cleared" in line_lower:
+            channel = "Security"
+        elif "system.evtx" in line_lower:
+            channel = "System"
+        elif "powershell" in line_lower or "4104" in line_lower:
+            channel = "PowerShell"
+        elif "sysmon" in line_lower:
+            channel = "Sysmon"
+        elif "wmi-activity" in line_lower:
+            channel = "WMI-Activity"
 
     # Extract Failure Code for EID 4625 (C0000064, C000006A, C0000234)
     failure_code = None
@@ -374,17 +392,32 @@ def _run_sub_agent_safe(agent_func, domain_name, text_list, llm, case_context=""
                     rdp_anomalies.add(f"RDP Remote Interactive Session (EID 4624 Type 10): {line_str[:140]}")
 
             # ==================================================================
-            # SECTION 5: DEFENSE EVASION & LOG CLEARING ISOLATION
+            # SECTION 5: DEFENSE EVASION & LOG CLEARING ISOLATION (Channel-Scoped per Knowledge.yaml)
             # ==================================================================
-            # Security Log Clearing (Security EID 1102 ONLY)
-            if eid == 1102 or (channel == "Security" and "audit log was cleared" in line_lower):
+            # Security Log Clearing (Security EID 1102 ONLY — NEVER TerminalServices-RDPClient EID 1102!)
+            is_rdp_1102 = ("terminalservices" in channel.lower() or "rdpclient" in line_lower or "multi-transport connection" in line_lower)
+            if not is_rdp_1102 and (
+                (eid == 1102 and channel == "Security")
+                or "audit log was cleared" in line_lower
+            ):
                 sec_log_cleared_count += 1
                 h_match = re.search(r'(?:Computer|Host|Machine|ComputerName)[:=]\s*([^\s,;"]+)', line_str, re.IGNORECASE)
                 if h_match:
                     cleared_hosts.add(h_match.group(1).strip(' "\'\r\n'))
+            elif eid == 1102 and is_rdp_1102:
+                rdp_anomalies.add(f"Outbound RDP Multi-Transport Lateral Movement (RDPClient EID 1102): {line_str[:160]}")
 
-            # System / Non-Security Log Clearing (System EID 104 / Wevtutil cl / Clear-EventLog)
-            elif eid == 104 or (channel == "System" and "log file was cleared" in line_lower) or "wevtutil cl" in line_lower or "clear-eventlog" in line_lower:
+            # System / Non-Security Log Clearing (System EID 104 ONLY — NEVER TerminalServices TimeZoneBias EID 104!)
+            elif (
+                "timezonebias" not in line_lower
+                and "timezone bias" not in line_lower
+                and (
+                    (eid == 104 and channel == "System" and "cleared" in line_lower)
+                    or "log file was cleared" in line_lower
+                    or "wevtutil cl" in line_lower
+                    or "clear-eventlog" in line_lower
+                )
+            ):
                 sys_log_cleared_count += 1
                 h_match = re.search(r'(?:Computer|Host|Machine|ComputerName)[:=]\s*([^\s,;"]+)', line_str, re.IGNORECASE)
                 if h_match:

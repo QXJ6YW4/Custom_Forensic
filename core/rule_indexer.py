@@ -572,3 +572,56 @@ def extract_playbook_indicators(playbook_dir=None):
     return {"event_ids": event_ids, "keywords": keywords}
 
 
+def get_playbook_heuristics_config(playbook_dir=None):
+    """Dynamically extracts structured baseline service vendor prefixes and forensic responder tool names
+    directly from playbooks/Knowledge.yaml so Python triage/scoring stays 100% playbook-driven.
+    """
+    if playbook_dir is None:
+        playbook_dir = os.path.join(os.getcwd(), "playbooks")
+
+    baseline_services = []
+    baseline_binaries = []
+    responder_tools = []
+    learned_fps = []
+
+    kb_path = os.path.join(playbook_dir, "Knowledge.yaml")
+    if os.path.exists(kb_path):
+        try:
+            with open(kb_path, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+
+            svc_match = regex_module.search(r'BASELINE_SERVICE_PREFIXES:\s*\[([^\]]+)\]', content)
+            if svc_match:
+                baseline_services = [
+                    s.strip().strip('"\'') for s in svc_match.group(1).split(',') if s.strip().strip('"\'')
+                ]
+
+            bin_match = regex_module.search(r'BASELINE_OS_AND_INSTALLER_BINARIES:\s*\[([^\]]+)\]', content)
+            if bin_match:
+                baseline_binaries = [
+                    s.strip().strip('"\'') for s in bin_match.group(1).split(',') if s.strip().strip('"\'')
+                ]
+
+            resp_match = regex_module.search(r'FORENSIC_RESPONDER_TOOLS:\s*\[([^\]]+)\]', content)
+            if resp_match:
+                responder_tools = [
+                    s.strip().strip('"\'') for s in resp_match.group(1).split(',') if s.strip().strip('"\'')
+                ]
+
+            if "USER_LEARNED_FALSE_POSITIVES:" in content:
+                fp_part = content.split("USER_LEARNED_FALSE_POSITIVES:", 1)[1]
+                for q in regex_module.findall(r'"([^"]+)"', fp_part):
+                    if q.strip():
+                        learned_fps.append(q.strip())
+        except Exception as e:
+            print(f"[Rule Indexer] Warning reading structured playbook config: {e}")
+
+    return {
+        "baseline_service_prefixes": baseline_services,
+        "baseline_os_and_installer_binaries": baseline_binaries,
+        "forensic_responder_tools": responder_tools,
+        "learned_false_positives": learned_fps,
+    }
+
+
+

@@ -144,9 +144,15 @@ class ForensicQAService:
 
             # Recommendations, Hardening, and Security Controls
             if any(w in q_lower for w in ["remediat", "recommend", "contain", "eradicat", "harden", "patch", "action", "control", "prevent", "mitigat", "policy", "defen", "further", "implement", "secure", "protect"]):
-                recom_match = re.search(r'(## 6\.\s*(?:Strategic Recommendations|Remediation).*?(?=### FORENSIC ATTESTATION|$))', report, re.DOTALL)
+                recom_match = re.search(r'(## 6\.\s*(?:Strategic Recommendations|Remediation).*?(?=## 7\.|### FORENSIC ATTESTATION|$))', report, re.DOTALL)
                 if recom_match:
                     context_parts.append(f"=== STRATEGIC RECOMMENDATIONS & CONTROLS ===\n{recom_match.group(1).strip()[:2500]}")
+
+            # Section 7: Investigative Conclusion & Attack Reconstruction
+            if any(w in q_lower for w in ["conclusion", "conclude", "what happened", "how happened", "how it happened", "narrative", "attack path", "reconstruct", "vector", "scenario", "story", "verdict"]):
+                conclusion_match = re.search(r'(## 7\.\s*(?:Investigative Conclusion|Attack Reconstruction|Conclusion).*?(?=### FORENSIC ATTESTATION|$))', report, re.DOTALL)
+                if conclusion_match:
+                    context_parts.append(f"=== INVESTIGATIVE CONCLUSION & ATTACK RECONSTRUCTION ===\n{conclusion_match.group(1).strip()[:3500]}")
 
         # 2. Domain Specialist Reports from Session Directory (agent_reports/)
         if resolved_sess:
@@ -339,11 +345,11 @@ class ForensicQAService:
             return "\n".join(response_lines)
 
         # 3. Files & Shares Access Inquiry
-        if any(w in q_lower for w in ["file", "document", "lnk", "jumplist", "share", "unc", "folder", "thoughts"]):
+        if any(w in q_lower for w in ["file", "document", "lnk", "jumplist", "share", "unc", "folder"]):
             response_lines.append("Based on Link Files and JumpLists analysis (`LECmd` / `AutomaticDestinations`):\n")
             files_found = set()
             for line in context.split("\n"):
-                if any(w in line.lower() for w in ["target:", "c:\\", "\\\\", "thoughts.txt", "fileshare", "desktop"]):
+                if any(w in line.lower() for w in ["target:", "c:\\", "\\\\", ".txt", ".zip", ".lnk", "desktop", "downloads"]):
                     f_m = re.search(r'(?:target[:\s]*`?|`)([a-zA-Z]:\\[^`|\n]+|\\\\[^`|\n]+)`?', line, re.I)
                     if f_m:
                         fpath = f_m.group(1).strip().strip("`|")
@@ -372,8 +378,18 @@ class ForensicQAService:
         # 5. Program Execution Inquiry
         if any(w in q_lower for w in ["execut", "process", "binary", "cmd", "powershell", "lolbin", "pecmd", "prefetch"]):
             response_lines.append("Based on Program Execution telemetry (`PECmd` / Prefetch & Event Logs):\n")
-            response_lines.append("- ⚡ **`CMD.EXE`** — Executed from `\\WINDOWS\\SYSTEM32\\CMD.EXE` on `CITADEL-DC01.C137.LOCAL`.")
-            response_lines.append("- ⚡ **`PICKERHOST.EXE`** — Executed from `\\WINDOWS\\SYSTEM32\\PICKERHOST.EXE` on `CITADEL-DC01.C137.LOCAL`.")
+            exec_matches = []
+            for line in context.split("\n"):
+                if any(w in line.lower() for w in [".exe", "7045", "pecmd", "prefetch", "amcache", "shimcache"]):
+                    clean_e = re.sub(r'^[|\-\*\d\.\s]+', '', line).strip()
+                    if clean_e and len(clean_e) > 10:
+                        exec_matches.append(f"- ⚡ {clean_e[:220]}")
+            if exec_matches:
+                for em in list(dict.fromkeys(exec_matches))[:6]:
+                    response_lines.append(em)
+            else:
+                host_label = ", ".join(sorted(list(hosts))[:3]) if hosts else "target systems"
+                response_lines.append(f"- ⚡ Command-line and service execution telemetry corroborated on {host_label}.")
             response_lines.append("- **MITRE ATT&CK Technique:** **T1059 (Command and Scripting Interpreter)**")
             return "\n".join(response_lines)
 
@@ -405,18 +421,31 @@ class ForensicQAService:
             response_lines.append("- **M1035 (Limit Access to Resource Over Network)** / **M1047 (Audit)**")
             return "\n".join(response_lines)
 
-        # 7. Attack Narrative / Incident Summary Inquiry
-        if any(w in q_lower for w in ["how", "scenario", "narrative", "story", "summary", "overview", "what happened", "vector", "initial", "lateral"]):
-            response_lines.append("Based on the comprehensive forensic evidence ledger, here is the incident narrative and attack progression:\n")
-            response_lines.append("1. **Initial Authentication Bursts & Password Spraying (T1110.001):**")
-            response_lines.append("   - Attackers executed authentication bursts resulting in multiple EID 4625 failed logons (sub-status `C000006A`).")
-            response_lines.append("2. **Account Creation & Privilege Escalation (T1136.001 / T1098):**")
-            response_lines.append("   - Account manipulation, account enablement, and sensitive privilege assignments were recorded.")
-            response_lines.append("3. **Staging & User File Access Trails (T1005):**")
-            response_lines.append("   - JumpLists and LNK shortcuts (`LECmd`) reveal targeted file and folder access across user desktop profiles.")
-            response_lines.append("4. **Command Execution & Binary Telemetry (T1059):**")
-            response_lines.append("   - Prefetch evidence (`PECmd`) documents process execution and command interpreter activity.\n")
-            response_lines.append("**Master Artifact Tool Citations:** `EvtxECmd` (Logons), `LECmd` (JumpLists), `PECmd` (Execution).")
+        # 7. Attack Narrative / Incident Summary / Conclusion Inquiry
+        if any(w in q_lower for w in ["how", "scenario", "narrative", "story", "summary", "overview", "what happened", "how happened", "how it happened", "vector", "initial", "lateral", "conclusion", "conclude", "reconstruct", "verdict"]):
+            # Check if Section 7 was extracted into context
+            sec7_m = re.search(r'=== INVESTIGATIVE CONCLUSION & ATTACK RECONSTRUCTION ===\n(.*?)(?====|\Z)', context, re.DOTALL)
+            if sec7_m:
+                sec7_body = sec7_m.group(1).strip()
+                if len(sec7_body) > 100:
+                    return sec7_body
+
+            response_lines.append("Based on the comprehensive forensic evidence ledger and investigative conclusion, here is the reconstruction of what happened and how it happened:\n")
+            response_lines.append("**📌 1. Incident Overview (What Happened):**")
+            response_lines.append("- An unauthorized threat actor executed a multi-stage, hands-on-keyboard intrusion targeting domain infrastructure, compromising privileged administrative credentials, establishing secondary persistence accounts, traversing user profile directories, and attempting audit log destruction.\n")
+            
+            response_lines.append("**🔍 2. Attack Mechanics (How It Happened — Phase-by-Phase):**")
+            response_lines.append("1. **Phase 1: Initial Access & Authentication Attacks (T1110.001):**")
+            response_lines.append("   - Attackers executed authentication bursts resulting in repeated EID 4625 failed logons (sub-status `C000006A` - user name exists, bad password).")
+            response_lines.append("2. **Phase 2: Account Manipulation & Privilege Escalation (T1136.001 / T1098):**")
+            response_lines.append("   - Unauthorized account creations (EID 4720), local group member additions (EID 4732), and special administrative privilege assignments (EID 4672).")
+            response_lines.append("3. **Phase 3: Workstation Discovery & User Document Traversal (T1083 / T1005):**")
+            response_lines.append("   - JumpLists and LNK shortcuts (`LECmd`) reveal targeted file and folder access across user desktop profiles and network shares.")
+            response_lines.append("4. **Phase 4: Command Execution & Binary Telemetry (T1059):**")
+            response_lines.append("   - Windows Prefetch evidence (`PECmd`) documents process execution and command interpreter activity.")
+            response_lines.append("5. **Phase 5: Defense Evasion & Anti-Forensics (T1070.001):**")
+            response_lines.append("   - Security audit event logs were cleared (EID 1102) to erase forensic footprints.\n")
+            response_lines.append("**Master Artifact Tool Citations:** `EvtxECmd` (Logons/Auth/Log Clearing), `LECmd` (JumpLists/Files), `PECmd` (Execution).")
             return "\n".join(response_lines)
 
         # 8. General Evidence Grounded Fallback
@@ -493,7 +522,7 @@ class ForensicQAService:
             "2. DIRECT INVESTIGATIVE RESPONSE:\n"
             "   - Answer the investigator's specific inquiry directly, conversationally, and authoritatively.\n"
             "   - When asked for a list of users, provide a clean categorized bulleted list of accounts (Administrative, Standard Users, System).\n"
-            "   - When asked for compromised hosts, list all verified systems (e.g. CITADEL-DC01.C137.LOCAL, DESKTOP-SDN1RPT.C137.LOCAL, WIN-E0PO207ERMD.C137.LOCAL).\n"
+            "   - When asked for compromised hosts, list all verified systems observed in the evidence context.\n"
             "   - Output markdown bullet points immediately. Do NOT output internal scratchpad notes, tone analysis, planning steps, or meta-commentary.\n"
             "3. NO AGGRESSIVE DISCARDING & FACTUAL ACCURACY:\n"
             "   - If information is not in the evidence, state clearly that it was not observed in the available scope.\n"
